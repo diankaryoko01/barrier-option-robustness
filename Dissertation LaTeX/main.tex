@@ -1,0 +1,1664 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{bbm}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+
+\titleformat{\paragraph}[block]
+  {\normalfont\normalsize\bfseries}
+  {}
+  {0pt}
+  {}
+
+\titlespacing*{\paragraph}
+  {0pt}      % left indentation of heading
+  {1.5ex}    % space before heading
+  {0.5ex}    % space after heading
+
+\usetikzlibrary{positioning, arrows.meta}
+
+\usepackage{caption}
+\captionsetup[figure]{font=footnotesize}
+
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+
+% ---------- Hyperlink style ----------
+\hypersetup{
+    colorlinks=false,
+    pdfborder={0 0 1},
+    linkbordercolor={0 1 0},
+    citebordercolor={0 1 0},
+    urlbordercolor={0 1 0}
+}
+
+% ---------- Paragraph style ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------- Bibliography heading / contents entry ----------
+\renewcommand{\refname}{References}
+
+% ---------- Proposal information ----------
+\newcommand{\ProposalTitle}{
+How Expensive is Robustness?\\ A Study of Brown-Hobson-Rogers Robustness Premium for Barrier Options}
+\newcommand{\AuthorName}{Dian Karyoko}
+\newcommand{\SupervisorName}{Professor David Hobson}
+\newcommand{\StudentID}{5729885}
+\newcommand{\Programme}{MSc Mathematical Finance}
+\newcommand{\School}{Warwick Business School}
+\newcommand{\SubmissionDate}{August 31, 2026}
+\newcommand{\LogoFile}{wbs_logo.png}
+
+\begin{document}
+
+% =========================================================
+% TITLE PAGE 
+% =========================================================
+\begin{titlepage}
+    \centering
+    \thispagestyle{empty}
+
+    \setlength{\parskip}{0pt}
+    \vspace*{-0.25cm}
+    {\Large\scshape Dissertation\par}
+
+    \vspace{2.10cm}
+    \includegraphics[width=0.41\textwidth]{\LogoFile}\par
+
+    \vspace{1.55cm}
+    \rule{\textwidth}{0.4pt}\par
+    \vspace{0.45cm}
+    {\Large\bfseries \ProposalTitle\par}
+    \vspace{0.50cm}
+    \rule{\textwidth}{0.4pt}\par
+
+    \vspace{1.15cm}
+    {\large Author: \AuthorName\par}
+    \vspace{0.27cm}
+    {\large Supervisor: \SupervisorName\par}
+    \vspace{0.27cm}
+    {\large Student ID: \StudentID\par}
+
+    \vspace{1.25cm}
+    {\large \Programme\par}
+    \vspace{0.15cm}
+    {\large \School\par}
+
+    \vfill
+    {\large \SubmissionDate\par}
+\end{titlepage}
+
+% =========================================================
+% ABSTRACT
+% =========================================================
+\clearpage
+\thispagestyle{empty}
+\vspace{0.8cm}
+
+\begin{group}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+
+\begin{abstract}
+
+This dissertation studies the cost of model robustness for up-and-in and up-and-out barrier call options using the model-independent superhedging framework of Brown, Hobson and Rogers (BHR). We define the robustness premium as the difference between the robust upper bound and the corresponding model-based barrier option price.
+
+The analysis is carried out in three stages. First, the continuum-strike BHR framework is extended to a finite-basis market in which only finitely many vanilla option strikes are available for constructing the hedge. Second, the continuum and finite-basis bounds are evaluated numerically under the Black-Scholes, CEV, and Heston models. Third, the finite-basis framework is applied to observed SPX option prices, while the three benchmark models are calibrated to the same market data.
+
+The numerical results show that the robustness premium generally decreases as the contractual strike increases and is largest in absolute terms at lower strikes. At the lowest strike considered, the BHR construction reduces the excess cost of using the vanilla call as a superhedge by approximately $23\%$-$46\%$ for up-and-in calls and $73\%$-$74\%$ for up-and-out calls across the three benchmark models. The finite-basis restriction has only a very small effect on the up-and-in bound under the strike grid considered, while its effect is more visible, but still modest, for the up-and-out bound.
+
+The empirical analysis shows that several of these qualitative patterns remain when observed market vanilla prices are used, although the magnitude of the robustness premium can differ from the controlled numerical setting.
+
+Overall, the results suggest that the BHR construction can substantially reduce the cost of robust superhedging relative to the simple vanilla-call hedge. However, even after this improvement, the robust upper bound can remain meaningfully above the corresponding model-based barrier price. The additional effect of restricting the hedge to a realistic finite set of vanilla strikes is comparatively small.
+
+\end{abstract}
+\end{group}
+\clearpage
+
+% =========================================================
+% ORIGINALITY AVOWAL
+% =========================================================
+\thispagestyle{empty}
+
+\begin{center}
+    {\Large \textbf{Originality Avowal}}
+\end{center}
+
+\vspace{1.5cm}
+
+I declare that this work is entirely my own in accordance with the University's Regulation 11 and the WBS guidelines on plagiarism and collusion. All external references and sources are clearly acknowledged and identified within the contents. No substantial part(s) of the work submitted here has also been submitted by me in other assessments for accredited courses of study, and I acknowledge that if this has been done it may result in me being reported for self-plagiarism and an appropriate reduction in marks may be made when marking this piece of work.
+
+\vspace{1.5cm}
+
+\begin{flushright}
+    Dian Karyoko \\[0.4cm]
+    August 31, 2026
+\end{flushright}
+\clearpage
+
+% =========================================================
+% ACKNOWLEDGEMENTS
+% =========================================================
+\thispagestyle{empty}
+
+\begin{center}
+    {\Large \textbf{Acknowledgements}}
+\end{center}
+
+\vspace{1.5cm}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.6em}
+\renewcommand{\baselinestretch}{1.15}\normalsize
+
+First, I would like to express my gratitude to my supervisor, Dr David Hobson, for his patient guidance throughout this dissertation and for always providing valuable insights that helped shape this work.
+
+I am also grateful to all of my lecturers throughout the MSc Mathematical Finance programme, with special thanks to Dr Miryana Grigorova, and to all of my classmates for making this year such a valuable learning experience.
+
+I would also like to thank my family and friends, both in Indonesia and in the United Kingdom, for their support and encouragement throughout my master's journey.
+
+Finally, I am deeply grateful to the Indonesian Endowment Fund for Education (LPDP) for funding my master's degree and giving me the opportunity to pursue my studies at the University of Warwick.
+
+\renewcommand{\baselinestretch}{1}\normalsize
+\vspace{0.4cm}
+
+\clearpage
+
+% =========================================================
+% CONTENTS PAGE
+% =========================================================
+
+\begingroup
+\thispagestyle{empty}
+
+\setstretch{1.0}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\tableofcontents
+
+\endgroup
+
+% =========================================================
+% MAIN DOCUMENT SPACING
+% =========================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setstretch{1.35}
+
+% =========================================================
+% MAIN BODY TEMPLATE
+% =========================================================
+\newpage 
+
+\section{Introduction}
+\subsection{The Cost of Robustness}
+Traditional approaches to derivative pricing and hedging typically begin by specifying a model for the dynamics of the underlying asset price. The most familiar example is the Black-Scholes model. But, since its assumptions are often too restrictive to represent actual market behaviour, more flexible frameworks, such as local volatility and stochastic volatility models, were later introduced and used to describe the dynamics of the underlying asset for pricing and hedging purposes.
+
+That being said, the choice of model is therefore important and introduces what is known as model risk. Model risk arises from using a model that does not adequately represent the true dynamics of the underlying asset price process. Strictly speaking, there is no single "correct" model of the market. However, if the chosen model differs substantially from the behaviour of the underlying asset, the resulting prices and hedging strategies may become inaccurate. This motivates the idea of robust hedging.
+
+Robust hedging, sometimes also referred to as model-independent hedging, is a strategy to determine no-arbitrage bounds for contingent claims without first specifying a particular model for the dynamics of the underlying asset. Rather than relying on a single stochastic model, it constructs bounds that remain valid across a class of admissible models consistent with observed vanilla option prices. The upper bound can be interpreted as a seller-side superhedging price: the minimum initial capital required to construct a strategy whose payoff dominates the claim under every admissible model.
+
+This robustness is valuable because it reduces exposure to model risk. However, it also comes at a cost. A strategy designed to protect against all admissible models will naturally sacrifice cheapness in exchange for greater protection against model misspecification. Since the strategy must dominate the claim under every admissible model, the resulting superhedging price may be substantially higher than the price obtained under a particular model. From an economic perspective, this matters because a more expensive price may be less attractive to the buyer. If the cost of robustness becomes excessively large, the resulting bound may be theoretically valid but of limited practical relevance, since a buyer may simply be unwilling to do transaction at that price. 
+
+The central question of this dissertation is therefore: how much does it cost to remove model risk? Or equivalently, how large is the additional premium required for robustness, that is, the extra amount associated with moving from a model-based pricing framework to a robust hedging framework? More importantly, does this additional cost remain economically reasonable relative to standard model-based prices?
+
+The main focus of this dissertation is barrier options. Barrier options are particularly exposed to model risk because their payoff depends on the path of the underlying asset, rather than only on its terminal value. In a model-based pricing framework, their value depends on the assumed dynamics of the underlying asset price. Different models may imply different probabilities of hitting the barrier, and consequently, different prices for the same contract.
+
+To quantify the cost of robustness in this setting, we study the difference between the robust upper bound for barrier options developed by Brown, Hobson and Rogers (2001) and the corresponding model-based prices obtained under several benchmark models. We refer to this difference as the \emph{robustness premium}.
+
+\subsection{Literature Review}
+\hyperlink{ref:hobson1998}{Hobson (1998)} is one of the early contributions to the first strand of this literature, deriving model-independent bounds and hedging strategies for lookback options using traded call prices. \hyperlink{ref:brown2001}{Brown, Hobson and Rogers (2001)} extend this approach to single-barrier options, deriving upper and lower bounds for knock-in and knock-out calls and puts. Their analysis first illustrates the main ideas through digital barrier options before developing the corresponding bounds for standard barrier claims. Importantly for the present dissertation, they also discuss the effect of restricting the available vanilla hedge to finitely many traded strikes in the digital case. This will be the main reference of this dissertation. 
+
+The connection between model-independent option pricing and the Skorokhod embedding problem is developed more systematically in \hyperlink{ref:hobson2011SEP}{Hobson (2011)}. Related constructions were subsequently applied to other path-dependent claims. \hyperlink{ref:cox2011}{Cox and Ob{\l}ój (2011)}, for example, derive tight model-independent bounds and associated hedging strategies for digital double-touch barrier options. Later on, \hyperlink{ref:hobson2012}{Hobson and Klimmek (2012)} apply model-independent techniques to variance swaps, and they derived no-arbitrage bounds and corresponding sub- and super-replicating strategies.
+
+A more general formulation of robust pricing emerged through martingale optimal transport and convex duality. \hyperlink{ref:beiglbock2013}{Beiglböck, Henry-Labordère and Penkner (2013)} formulate model-independent pricing as an infinite-dimensional linear programming problem and establish a dual representation with a natural interpretation in terms of semi-static hedging. Later work by \hyperlink{ref:acciaio2016}{Acciaio et al. (2016)} develops more general foundations for model-free pricing and superreplication in discrete time, including versions of the Fundamental Theorem of Asset Pricing and the Super-Replication Theorem under model uncertainty. These developments place the earlier explicit superhedging constructions within a broader optimisation framework.
+
+Other papers consider robustness from different perspectives. \hyperlink{ref:maruhn2009}{Maruhn and Sachs (2009)} study static hedging of barrier options under stochastic-volatility parameter uncertainty and examine whether robust hedging is substantially more expensive than hedging under a single parameter specification. Their notion of robustness differs from the fully model-independent setting considered here, but the economic question is closely related: how much additional cost is incurred by protecting against model uncertainty?
+
+The finite-basis issue is treated more directly by \hyperlink{ref:badikov2018}{Badikov (2018)}, who develops an infinite-dimensional linear programming framework for model-independent pathwise hedging in discrete-time markets and explicitly distinguishes between settings with infinitely many and finitely many traded European calls. This distinction is relevant in practice, since actual option markets provide only a discrete set of available strikes.
+
+In this dissertation, we build on the explicit barrier-option superhedging framework of Brown, Hobson and Rogers, extend the construction to a finite-basis setting for standard up-and-in and up-and-out calls, and study numerically how much the resulting robust upper bounds exceed prices obtained under the Black-Scholes, CEV, and Heston benchmark models. Then, we apply the finite-basis framework to observed market option prices to assess whether the cost of robustness found in the controlled numerical setting persists empirically.
+
+\subsection{Research Questions and Contributions}
+Motivated by the preceding discussion, this dissertation investigates the cost of robust hedging for barrier options through the following questions:
+\begin{enumerate}
+    \item How can the Brown-Hobson-Rogers robust upper bounds for up-and-in and up-and-out calls be adapted when only finitely many vanilla option strikes are available?
+    \item How large is the robustness premium under the Black-Scholes, CEV, and Heston benchmark models, and how does it vary with strike and model specification?
+    \item How does restricting the available strike set affect the robust upper bound and the resulting robustness premium? In particular, is the difference between the continuum-strike and finite-basis bounds economically significant?
+    \item How large is the robustness premium when the finite-basis Brown-Hobson-Rogers framework is applied to observed market option prices rather than model-generated vanilla prices?
+\end{enumerate}
+
+The dissertation makes three main contributions. First, it develops finite-basis extensions of the BHR upper bounds for up-and-in and up-and-out call options when only finitely many vanilla option strikes are available. Second, it provides a numerical investigation of the robustness premium under the Black-Scholes, CEV, and Heston models, to study how the premium varies across contract parameters and model specifications. It also includes a comparison between the continuum-strike and finite-basis settings. Third, it applies the finite-basis framework to observed SPX option prices and evaluates the resulting empirical robustness premium using calibrated benchmark models.
+
+\subsection{Outline of the Dissertation}
+The rest of this dissertation is organized as follows. Chapter 2 introduces the theoretical background required for the analysis, including the model-based pricing frameworks, model risk, the Brown-Hobson-Rogers framework, and the robustness premium. Chapter 3 sets out the methodology and the three-stage research design used throughout the dissertation. Chapter 4 develops finite-basis extensions of the BHR upper bounds for up-and-in and up-and-out calls. Chapter 5 investigates the robustness premium numerically under the Black-Scholes, CEV, and Heston models and compares the continuum-strike and finite-basis settings. Chapter 6 applies the finite-basis framework empirically using observed SPX option prices and calibrated benchmark models. Finally, Chapter 7 summarizes the main findings, discusses the limitations of the analysis, and outlines directions for further research.
+
+\newpage
+\section{Theoretical Background}\label{sec:background}
+\subsection{Market Setup and Barrier Payoffs}
+
+We consider a financial market over a finite time horizon $[0,T]$, where $T>0$ denotes the maturity date.
+
+Throughout this dissertation, prices are expressed in discounted units. Let $\tilde{S}=(\tilde{S}_t)_{0\leq t\leq T}$ denote the undiscounted asset price and let $S=(S_t)_{0\leq t\leq T}$ denote the corresponding discounted price process. Under a constant risk-free rate $r$,
+\begin{equation*}
+S_t=e^{-rt}\tilde{S}_t.
+\end{equation*}
+
+The robust framework is formulated in terms of the discounted process $S$, which is assumed to be a continuous martingale. Accordingly, the barrier level $B$ is interpreted as a fixed barrier for the discounted asset price. The barrier-crossing condition $S_t\geq B$ is equivalent to $\tilde{S}_t\geq Be^{rt}$.
+
+Hence, when $r\neq 0$, a fixed barrier for the discounted process corresponds to a time-dependent barrier for the undiscounted asset price. In the numerical analysis, we set $r=0$, so that $S_t=\tilde{S}_t$ and the barrier has the same interpretation in both units.
+
+A barrier option is a path-dependent option whose payoff depends not only on the terminal asset price $S_T$, but also on whether the underlying asset reaches a predetermined barrier before maturity. This dissertation focuses on upper-barrier call options. Let $B>S_0$ denote the barrier level and define the first hitting time
+\begin{equation}
+H_B:=\inf\{t\leq T:S_t\geq B\}.
+\label{eq:H_B_defintion}
+\end{equation}
+Equivalently, by defining the running maximum as
+\begin{equation}
+M_T:=\sup_{0\leq t\leq T}S_t,
+\label{eq:M_T_definition}
+\end{equation}
+the barrier-hitting and non-hitting events can be expressed as
+\begin{equation}
+\{H_B\leq T\}=\{M_T\geq B\},
+\qquad
+\{H_B>T\}=\{M_T<B\}.
+\label{eq:H_M_relation}
+\end{equation}
+
+The payoff of an up-and-in call is
+\begin{equation}
+X^{\mathrm{UIC}}
+=
+(S_T-K)^+\mathbf{1}_{\{H_B\leq T\}},
+\label{eq:uic_payoff}
+\end{equation}
+while the corresponding up-and-out call payoff is
+\begin{equation}
+X^{\mathrm{UOC}}
+=
+(S_T-K)^+\mathbf{1}_{\{H_B>T\}}.
+\label{eq:uoc_payoff}
+\end{equation}
+
+Since the barrier is either reached or not reached before maturity,
+\begin{equation}
+X^{\mathrm{UIC}}+X^{\mathrm{UOC}}
+=
+(S_T-K)^+.
+\label{eq:in_out_parity}
+\end{equation}
+Taking time-zero values under the pricing measure gives
+\begin{equation}
+V_{\mathrm{UIC}}(K)+V_{\mathrm{UOC}}(K)=C(K).
+\label{eq:in_out_parity_2}
+\end{equation}
+This is the in-out parity relation, which will be used throughout the dissertation.
+
+Also, $V_{UIC}^{m}$, $V_{UOC}^{m}$, and $V_{\text{vanilla}}^{m}$ denote the prices of the up-and-in call, up-and-out call, and corresponding vanilla call under model $m$, where $m=BS$, $CEV$, or $H$ denotes the Black-Scholes, CEV, or Heston model.
+
+\subsection{Black-Scholes Barrier Pricing}
+Under the Black-Scholes model, the underlying asset price follows a geometric Brownian motion. Under the risk-neutral measure $\mathbb{Q}$,
+\begin{equation}
+dS_t=rS_t\,dt+\sigma S_t\,dW_t,
+\label{eq:bs_sde}
+\end{equation}
+where $r$ is the risk-free rate, $\sigma>0$ is the constant volatility, and $(W_t)_{t\geq0}$ is a Brownian motion under $\mathbb{Q}$.
+
+The corresponding pricing PDE is
+\begin{equation*}
+\frac{\partial V}{\partial t}
++rs\frac{\partial V}{\partial s}
++\frac{1}{2}\sigma^2s^2\frac{\partial^2V}{\partial s^2}
+-rV
+=0.
+\end{equation*}
+Under the zero-interest-rate assumption used in this dissertation, this becomes
+\begin{equation}
+\frac{\partial V}{\partial t}
++\frac{1}{2}\sigma^2s^2\frac{\partial^2V}{\partial s^2}
+=0.
+\label{eq:bs_pde}
+\end{equation}
+
+For an up-and-out call with strike $K$ and barrier $B>S_0$, the PDE is solved over $0<s<B$ with terminal and barrier conditions
+\begin{equation}
+V(T,s)=(s-K)^+, \qquad V(t,B)=0.
+\label{eq:uoc_pde_condition}
+\end{equation}
+The barrier condition reflects the fact that the option becomes worthless immediately once the upper barrier is reached, while the call value approaches zero as $s\to0$.
+
+Closed-form expressions are available for standard Black-Scholes barrier options, and are used as the primary Black-Scholes benchmark in the numerical analysis. The corresponding up-and-in price can also be obtained directly through in-out parity as in equation $\eqref{eq:in_out_parity_2}$. The Black-Scholes model provides the simplest benchmark considered in this dissertation. Its constant proportional volatility assumption also provides a useful reference point for the more flexible CEV and Heston specifications introduced next.
+
+\subsection{CEV Barrier Pricing}
+The Constant Elasticity of Variance (CEV) model extends the Black--Scholes framework by allowing volatility to depend on the level of the underlying asset. Under the risk-neutral measure,
+\begin{equation}
+dS_t=rS_t\,dt+\sigma S_t^\beta\,dW_t,
+\label{eq:cev_sde}
+\end{equation}
+where $\sigma>0$ is a scale parameter and $\beta$ is the elasticity parameter. 
+
+The Black-Scholes model is recovered when $\beta=1$. More generally, the instantaneous proportional volatility is
+\begin{equation*}
+\sigma S_t^{\beta-1}.
+\end{equation*}
+Hence, when $\beta<1$, proportional volatility decreases as the asset price increases, while for $\beta>1$ it increases with the asset price. This state dependence makes CEV a useful benchmark for barrier options, since the volatility experienced by the process as it approaches the barrier may differ from that implied by Black-Scholes.
+
+Applying the same risk-neutral pricing argument as in the Black-Scholes case gives
+\[
+\frac{\partial V}{\partial t}
++rs\frac{\partial V}{\partial s}
++\frac{1}{2}\sigma^2s^{2\beta}
+\frac{\partial^2V}{\partial s^2}
+-rV
+=0.
+\]
+Under $r=0$,
+\begin{equation}
+\frac{\partial V}{\partial t}
++\frac{1}{2}\sigma^2s^{2\beta}
+\frac{\partial^2V}{\partial s^2}
+=0.
+\label{eq:cev_pde}
+\end{equation}
+
+For an up-and-out call, we use the same terminal and barrier conditions as in the Black-Scholes case as in equation \eqref{eq:uoc_pde_condition}. Unlike Black-Scholes, the CEV barrier price is obtained numerically in this dissertation using the Crank-Nicolson finite-difference method described later. The corresponding up-and-in price is again obtained using in-out parity as in equation $\eqref{eq:in_out_parity_2}$. The CEV model therefore provides a benchmark in which the volatility structure varies with the asset-price level, which allows us to examine whether the robustness premium changes when the constant-volatility assumption is relaxed.
+
+\subsection{Heston Barrier Pricing}
+The Heston model introduces stochastic volatility by allowing the instantaneous variance of the underlying asset to evolve as a separate state variable. Under the risk-neutral measure,
+\begin{align}
+dS_t &= rS_t\,dt+\sqrt{v_t}S_t\,dW_t^S, \notag\\
+dv_t &= \kappa(\theta-v_t)\,dt+\xi\sqrt{v_t}\,dW_t^v,
+\label{eq:heston_sde}
+\end{align}
+with
+\begin{equation*}
+dW_t^S\,dW_t^v=\rho\,dt.
+\end{equation*}
+Here, $v_t$ denotes the instantaneous variance, $\kappa>0$ is the speed of mean reversion, $\theta>0$ is the long-run variance level, $\xi>0$ is the volatility of variance, and $\rho\in[-1,1]$ determines the correlation between asset-price and variance shocks.
+
+The variance process tends to revert towards $\theta$, while $\xi$ determines how strongly variance fluctuates around this level. The correlation parameter $\rho$ controls the interaction between movements in the underlying asset and movements in volatility. This gives the Heston model considerably more flexibility than either Black-Scholes or CEV.
+
+For a derivative with value $V(t,s,v)$, the corresponding pricing PDE is
+\begin{equation}
+\frac{\partial V}{\partial t}
++rs\frac{\partial V}{\partial s}
++\kappa(\theta-v)\frac{\partial V}{\partial v}
++\frac{1}{2}vs^2\frac{\partial^2V}{\partial s^2}
++\rho\xi vs\frac{\partial^2V}{\partial s\partial v}
++\frac{1}{2}\xi^2v\frac{\partial^2V}{\partial v^2}
+-rV
+=0.
+\label{eq:heston_pde}
+\end{equation}
+Unlike the Black-Scholes and CEV PDEs, this is a two-dimensional problem in the state variables $s$ and $v$. For an up-and-out call, the barrier condition must additionally hold for every variance level,
+\[%
+V(t,B,v)=0.
+\]
+
+Although the Heston PDE can be solved numerically, doing so requires a more delicate two-dimensional implementation. For this reason, the Heston prices used in this dissertation are obtained through Monte-Carlo simulation, as discussed later.
+
+The up-and-in price is again related to the up-and-out price through equation $\eqref{eq:in_out_parity_2}$. Because the variance itself evolves randomly, the probability of reaching the barrier depends on both the asset-price path and the realised variance path. Heston therefore provides the richest model-based benchmark considered in this dissertation.
+
+\subsection{Model Risk and Barrier Hitting Probabilities}
+Vanilla call prices provide information about the marginal distribution of the terminal asset price $S_T$, but they do not uniquely determine the distribution of the entire path $(S_t)_{0\leq t\leq T}$. In particular, referring to definitions \eqref{eq:H_B_defintion} and \eqref{eq:M_T_definition}, and relation \eqref{eq:H_M_relation}, they do not uniquely determine
+\begin{equation}
+\mathbb{Q}(H_B\leq T)
+=
+\mathbb{Q}(M_T\geq B).
+\label{eq:hitting_probability}
+\end{equation}
+
+Therefore, two models may produce similar vanilla option prices while assigning different probabilities to the asset reaching the barrier. Under Black-Scholes, proportional volatility is constant. Under CEV, volatility changes with the asset-price level. Under Heston, volatility evolves stochastically. These different assumptions may therefore lead to different barrier option prices.
+
+This is the source of model risk considered in this dissertation. A model-based barrier price depends on the assumed dynamics of the underlying asset, while the true dynamics are unknown. The robust approach instead considers all admissible models that are consistent with the available vanilla option prices. This is the setting used by Brown, Hobson and Rogers.
+
+\subsection{Brown-Hobson-Rogers Framework}
+Let $C(K)$ denote the time-zero price of a European call option with strike $K$ and maturity $T$. Under the zero-interest-rate assumption,
+\begin{equation}
+C(K)
+=
+\mathbb{E}^{\mathbb{Q}}\left[(S_T-K)^+\right]
+\label{eq:call_price}
+\end{equation}
+and therefore, the observed call-price curve constrains the distribution of $S_T$, but not the path followed by the underlying asset before maturity.
+
+Now, let
+\begin{equation}
+\mathcal{M}(C)
+=
+\left\{
+\mathbb{Q}:
+\begin{array}{l}
+S \text{ is a non-negative martingale under }\mathbb{Q},\\
+\mathbb{E}^{\mathbb{Q}}\left[(S_T-K)^+\right]=C(K)
+\text{ for all }K
+\end{array}
+\right\}.
+\label{eq:admissible_models}
+\end{equation}
+With this definition, every model in $\mathcal{M}(C)$ is consistent with the same vanilla call-price information, although the models may imply different path behaviour and barrier-hitting probabilities.
+
+For a barrier-option payoff $X$, the model-independent upper and lower prices are
+\begin{equation}
+U(X)
+=
+\sup_{\mathbb{Q}\in\mathcal{M}(C)}
+\mathbb{E}^{\mathbb{Q}}[X],
+\qquad
+L(X)
+=
+\inf_{\mathbb{Q}\in\mathcal{M}(C)}
+\mathbb{E}^{\mathbb{Q}}[X].
+\label{eq:robust_bounds}
+\end{equation}
+Brown, Hobson and Rogers relate these bounds to robust hedging strategies. In particular, the upper bound is obtained by constructing a superhedge whose payoff dominates the barrier claim for every admissible price path. The hedge combines static positions in traded vanilla options with dynamic trading in the underlying asset, particularly when the barrier is reached. The initial cost of the cheapest such strategy gives the robust upper price bound.
+
+The remainder of this chapter focuses on the upper bounds for up-and-in and up-and-out calls, since these are the two contracts studied throughout the numerical analysis.
+
+\subsection{Robust Upper Bound for Up-and-In Calls}
+Consider the up-and-in call payoff in equation \eqref{eq:uic_payoff}. A simple model-independent upper bound is obtained by holding the corresponding vanilla call, since
+\begin{equation*}
+X^{\mathrm{UIC}}
+\leq
+(S_T-K)^+.
+\end{equation*}
+This immediately gives $C(K)$ as (one of the choice for) the upper bound. However, when the strike is sufficiently below the barrier, Brown, Hobson and Rogers construct a cheaper superhedge by using a call with an optimal strike below $B$.
+
+Define
+\begin{equation}
+a
+\in
+\arg\min_{\beta<B}
+\frac{C(\beta)}{B-\beta}.
+\label{eq:a_uic}
+\end{equation}
+The BHR robust upper bound for the up-and-in call can then be written as
+\begin{equation}
+U_{\mathrm{BHR}}^{\mathrm{UIC}}(K)
+=
+\begin{cases}
+\displaystyle
+\frac{B-K}{B-a}C(a),
+& K<a,\\
+C(K),
+& a\leq K<B,\\
+C(K),
+& K\geq B.
+\end{cases}
+\label{eq:bhr_uic}
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_2_7_2.png}
+    \caption{Schematic illustration of the BHR upper bound for an up-and-in call as a function of strike $K$.}
+    \label{fig:bhr_uic_bound}
+\end{figure}
+
+The first case is the non-trivial BHR construction. When $K<a$, the static part of the hedge uses $\frac{B-K}{B-a}$ units of a European call with strike $a$, which can be cheaper than simply holding the vanilla call with strike $K$. When $K\geq a$, the vanilla call itself gives the relevant upper bound. In particular, when $K\geq B$, any positive terminal payoff requires $S_T>K\geq B$, so the barrier must already have been reached and the up-and-in call coincides with the corresponding vanilla call.
+
+It remains to justify why the first expression above indeed gives a superhedge. Following Equation 3.2 of Brown, Hobson and Rogers, for any $\beta\in(K,B)$,
+\begin{equation}
+X^{\mathrm{UIC}}
+\leq
+\frac{B-K}{B-\beta}(S_T-\beta)^+
++
+\frac{\beta-K}{B-\beta}(B-S_T)\mathbf{1}_{\{H_B\leq T\}}.
+\label{eq:bhr_eq_3_2}
+\end{equation}
+
+The first term on the right-hand side of $\eqref{eq:bhr_eq_3_2}$ represents the payoff from holding $\frac{B-K}{B-\beta}$ units of a European call with strike $\beta$. The second term represents a barrier-triggered dynamic trade. If the barrier is reached, the strategy takes a short forward position in $\frac{\beta-K}{B-\beta}$ units of the underlying at the level $B$.
+
+The inequality can be seen by considering whether the barrier is reached. If $H_B>T$, the up-and-in payoff is zero and the right-hand side is non-negative. If $H_B\leq T$, the option becomes active. For $S_T\geq\beta$,
+\begin{equation*}
+\frac{B-K}{B-\beta}(S_T-\beta)
++
+\frac{\beta-K}{B-\beta}(B-S_T)
+=
+S_T-K,
+\end{equation*}
+so the hedge exactly reproduces the up-and-in payoff whenever $S_T\geq\beta$. For $K<S_T<\beta$, the call component is zero, but the dynamic component dominates $S_T-K$. Finally, when $S_T\leq K$, the up-and-in payoff is zero. Hence, the strategy dominates the up-and-in payoff for every admissible path, and it is indeed a valid superhedge.
+
+Now, we will show how equation $\eqref{eq:bhr_eq_3_2}$ leads to the expression in $\eqref{eq:bhr_uic}$. Indeed, using the linearity property of conditional expectation, the defining property of the conditional expectation, the optional stopping theorem, and the fact that $S_{H_B} = B$ since $S$ is a continuous martingale, we have
+\begin{align*}
+\mathbb{E}\left[\frac{\beta-K}{B-\beta}(B-S_T)\mathbbm{1}_{\{H_B\leq T\}}\right]
+&=\frac{\beta-K}{B-\beta}\mathbb{E}[(B-S_T)\mathbbm{1}_{\{H_B\leq T\}}]\\
+&=\frac{\beta-K}{B-\beta}\mathbb{E}[\mathbb{E}[(B-S_T)|\mathcal{F}_{H_B\wedge T}]\mathbbm{1}_{\{H_B\leq T\}}]\\
+&=\frac{\beta-K}{B-\beta}\mathbb{E}[(B-S_{H_B\wedge T})\mathbbm{1}_{\{H_B\leq T\}}]\\
+&=\frac{\beta-K}{B-\beta}\mathbb{E}[(B-B)\mathbbm{1}_{\{H_B\leq T\}}]\\
+&=0.
+\end{align*}
+
+Hence, the dynamic component has zero initial cost, so the initial cost of the superhedge corresponding to a given $\beta$ is
+\begin{equation*}
+\frac{B-K}{B-\beta}C(\beta).
+\end{equation*}
+Since $B-K$ is independent of $\beta$, minimising the superhedging cost is equivalent to minimising
+\begin{equation*}
+\frac{C(\beta)}{B-\beta}.
+\end{equation*}
+
+Therefore, when the minimiser lies above $K$, the optimal choice is $\beta=a$, giving
+\begin{equation*}
+\frac{B-K}{B-a}C(a).
+\end{equation*}
+This gives the first case of the BHR upper bound. Brown, Hobson and Rogers further show that the bound is sharp by constructing a martingale model consistent with the same vanilla call prices for which equality is attained. Hence, the expression gives not only a valid superhedging upper bound, but the optimal model-independent upper bound within the BHR framework.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Chapter_2_7_1.png}
+    \caption{Illustration of the superhedging inequality in equation $\eqref{eq:bhr_eq_3_2}$ for $K<a<B$.}
+    \label{fig:bhr_eq_3_2}
+\end{figure}
+
+Therefore, the optimal strike $a$ determines the point at which the robust construction switches from the hedge using a call with strike $a$ to the vanilla-call hedge. This structure will also play an important role in the finite-basis extension developed in Chapter 4.
+
+\subsection{Robust Upper Bound for Up-and-Out Calls}
+For an up-and-out call, consider the payoff in equation \eqref{eq:uoc_payoff}. If $K\geq B$, any positive terminal payoff requires the asset price to have crossed the barrier, so the option is knocked out and has value zero. Therefore, the non-trivial case is $K<B$.
+
+Similar with the up-and-in call, the corresponding vanilla call gives an immediate superhedge,
+\begin{equation*}
+X^{\mathrm{UOC}}
+\leq
+(S_T-K)^+,
+\end{equation*}
+with initial cost $C(K)$. However, this might not be the cheapest superhedge, since it does not make use of the fact that the up-and-out option becomes worthless once the barrier is reached.
+
+Brown, Hobson and Rogers improve on the vanilla-call superhedge using an approach similar to the up-and-in case. The hedge is constructed from a static component in vanilla options together with a dynamic component that is activated when the barrier is reached. 
+% This gives a family of valid superhedges, from which the one with the lowest initial cost is selected.
+
+More explicitly, let $P(K)$ denote the time-zero price of a European put with strike $K$. Let $y$ be an arbitrary value such that $y<B$. Then, define 
+\begin{equation}
+\alpha=\arg \max_{y<B} \frac{C(B)-P(y)}{B-y}.
+\label{eq:alpha_definition}
+\end{equation}
+Here, $y<B$ is used to define the unrestricted optimiser $\alpha$, while $\beta\in(K,B)$ denotes an admissible strike in the non-trivial superhedging construction
+
+Now back to the non-trivial case of $K<B$, if $\alpha>K$, the robust upper bound for the up-and-out call is given by
+\begin{equation}
+\frac{(\alpha-K)(B-S_0)}{B-\alpha}
+-
+\frac{B-K}{B-\alpha}
+\left(C(B)-C(\alpha)\right)
+-
+(B-K)\mu([B,\infty))
+\label{eq:bhr_uoc_explicit}
+\end{equation}
+where $\mu$ denotes the distribution of $S_T$ implied by the observed vanilla option prices.
+
+If $\alpha\leq K$, the above BHR construction does not improve the original model-independent upper bound, and we instead have
+\begin{equation*}
+C(K)-C(B)-(B-K)\mu([B,\infty)).
+\label{eq:bhr_uoc_trivial}
+\end{equation*}
+
+Thus, the BHR upper bound can be written more compactly as
+\begin{equation}
+U_{\mathrm{BHR}}^{\mathrm{UOC}}(K)
+=
+\begin{cases}
+\displaystyle
+\frac{(\alpha-K)(B-S_0)}{B-\alpha}
+-
+\frac{B-K}{B-\alpha}
+\left(C(B)-C(\alpha)\right)
+\\ -
+(B-K)\mu([B,\infty)),
+& K<\alpha,\\[10pt]
+\displaystyle
+C(K)-C(B)-(B-K)\mu([B,\infty)),
+& \alpha\leq K<B,\\[6pt]
+0,
+& K\geq B.
+\end{cases}
+\label{eq:bhr_uoc_piecewise}
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_2_8_2.png}
+    \caption{Schematic plot of the BHR upper bound for an up-and-out call as in equation $\eqref{eq:bhr_uoc_piecewise}$, together with the vanilla call price $C(K)$.}
+    \label{fig:bhr_uoc_bound}
+\end{figure}
+
+The role of $\alpha$ is similar to the role of $a$ in the up-and-in construction: it determines the strike region in which the refined BHR hedge improves upon the simpler bound. The up-and-out construction is more involved, however, since the bound depends not only on vanilla option prices but also on the terminal mass above the barrier, $\mu([B,\infty))$.
+
+It remains to justify why the first expression in equation $\eqref{eq:bhr_uoc_piecewise}$ defines a valid superhedge. Indeed, following Proposition 3.2 of Brown, Hobson and Rogers, for any $\beta\in(K,B)$,
+\begin{align}
+X^{\mathrm{UOC}}
+\leq
+&{}
+\frac{(\beta-K)(B-S_0)}{B-\beta}
++
+\frac{\beta-K}{B-\beta}(S_0-S_T) \notag
+\\ 
+&+
+\frac{B-K}{B-\beta}
+\left[
+(S_T-\beta)^+-(S_T-B)^+
+\right]
+-
+(B-K)\mathbf{1}_{\{S_T\geq B\}}
+\label{eq:bhr_eq_3_3}
+\\
+&+
+\frac{\beta-K}{B-\beta}
+(S_T-B)\mathbf{1}_{\{H_B\leq T\}}. \notag
+\end{align}
+
+The right-hand side of equation $\eqref{eq:bhr_eq_3_3}$ represents the payoff of the superhedging strategy. Its static part consists of an initial cash position, a position in the underlying, a call spread between strikes $\beta$ and $B$, and a binary payoff at the barrier. The final term is a dynamic position that is initiated if the barrier is reached. Since the asset-price process is assumed to have continuous paths, the first crossing of the barrier occurs at $S_{H_B}=B$, rather than by jumping over it. Therefore, the corresponding forward transaction can be initiated at the barrier level with zero initial cost.
+
+The inequality again can be understood by separating the paths according to whether the barrier is reached. If $H_B>T$, the up-and-out option remains active and the static part of the strategy dominates the surviving payoff $(S_T-K)^+$. If $H_B\leq T$, the option is knocked out and its payoff is zero. The barrier-triggered dynamic component then adjusts the terminal value of the hedge so that the total payoff remains non-negative. Hence, the strategy dominates the up-and-out payoff pathwise in both cases.
+
+Taking expectations gives the initial cost of the superhedge associated with a given $\beta$ as expressed in equation $\eqref{eq:bhr_uoc_explicit}$. The dynamic component has zero expectation under the martingale assumption, so it does not contribute to the initial cost. The tightest bound within this family is obtained by choosing the value of $\beta$ that minimises the expression above. Brown, Hobson and Rogers show that this optimal choice is $\beta=\alpha$ whenever $\alpha>K$. Substituting $\beta=\alpha$ gives the first case of the BHR upper bound. When $\alpha\leq K$, the continuity-based construction does not improve the simpler model-independent bound, giving the second case in equation \eqref{eq:bhr_uoc_piecewise}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Chapter_2_8_1.png}
+    \caption{Illustration of the BHR superhedging inequality in $\eqref{eq:bhr_eq_3_3}$ for an up-and-out call with $K<\beta<B$.}
+    \label{fig:bhr_eq_3_3}
+\end{figure}
+
+Brown, Hobson and Rogers further show that the bound is sharp by constructing a martingale model consistent with the same vanilla option prices for which the bound is attained. Hence, the expression gives not only a valid superhedging upper bound, but the optimal model-independent upper bound within the BHR framework.
+
+\subsection{Finite-Basis Extension for Digital Options}
+The previous BHR constructions assume that European calls are available at all possible strikes. In practice, however, vanilla options are traded only at a finite set of strikes. Brown, Hobson and Rogers also consider this finite-basis situation and show that model-independent superhedging bounds can still be obtained using only the available options.
+
+Suppose that European calls with maturity $T$ are traded at strikes
+\begin{equation*}
+0=k_0<k_1<\cdots<k_n,
+\end{equation*}
+where $C(k_i)$ denotes the observed price of the call with strike $k_i$. As in Brown, Hobson and Rogers section 5, the underlying asset can be regarded as the zero-strike call, so that $C(0)=S_0$.
+
+For a digital barrier claim with payoff $\mathbf{1}_{\{H_B\leq T\}}$, the continuum-strike construction gives, for any strike $k<B$,
+\begin{equation*}
+\mathbf{1}_{\{H_B\leq T\}}
+\leq
+\frac{(S_T-k)^+}{B-k}
++
+\frac{B-S_T}{B-k}\mathbf{1}_{\{H_B\leq T\}}.
+\end{equation*}
+The second term of the right-hand side of the equation above corresponds to a barrier-triggered dynamic trade and has zero initial cost. Hence, a call with strike $k<B$ gives a superhedging cost
+\begin{equation*}
+\frac{C(k)}{B-k}.
+\end{equation*}
+
+In the finite-basis setting, the strike $k$ cannot be chosen freely. The hedge must instead use one of the traded strikes. Brown, Hobson and Rogers therefore obtain the finite-basis upper bound
+\begin{equation*}
+U_{\mathrm{FB}}^{\mathrm{digital}}
+=
+\min_{k_i<B}
+\frac{C(k_i)}{B-k_i}.
+\end{equation*}
+Thus, the continuum optimisation over all strikes below $B$ is replaced by an optimisation over the available traded strikes.
+
+Brown, Hobson and Rogers further show that this bound is sharp by constructing a complete call-price curve, denoted by $C^\dagger(k)$, that is consistent with the observed prices at the traded strikes. The curve is obtained by linear interpolation between the traded strikes and is extended to zero beyond a sufficiently large strike. Under this completion, the minimum of
+\begin{equation*}
+\frac{C^\dagger(k)}{B-k}
+\end{equation*}
+is attained at one of the traded strikes. Consequently, no smaller model-independent upper bound can be inferred from the available finite set of call prices alone.
+
+Let $k_i^*$ denote the traded strike at which this minimum is attained, so that $k_i^* \in \arg \min_{k_i<B} \frac{C(k_i)}{B-k_i}$. The corresponding upper bound is therefore $C(k_i^*)/(B-k_i)$. This is the geometric object underlying the finite-basis BHR bound. 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_2_9.png}
+    \caption{Schematic illustration of the finite-basis digital-option bound. The dashed line joins the minimising traded point $(k_i^*,C(k_i^*))$ to $(B,0)$. Its slope determines the BHR upper bound, and only the segment up to $B$ is relevant.}
+    \label{fig:finite_digital}
+\end{figure}
+
+Figure~\ref{fig:finite_digital} illustrates this construction. The crosses represent the observed prices of traded calls, while the connecting segments represent a call-price curve consistent with these observations. The finite-basis bound is determined by the traded strike below $B$ that minimises $C(k_i)/(B-k_i)$, represented by the dashed line. It is truncated at $B$ because it represents the line segment joining the minimising traded point $(k_i^*,C(k_i^*))$ to $(B,0)$.
+
+This result provides the main idea used later in the finite-basis extension for barrier calls in Chapter 5. Rather than assuming that the strike selected by the continuum BHR construction is available for trading, the hedge is constructed from the finite set of available strikes and the cheapest admissible choice is selected.
+
+\subsection{Robustness Premium}
+The BHR upper bound provides a model-independent superhedging price, while Black-Scholes, CEV, and Heston provide model-based benchmark prices. We define the robustness premium under benchmark model $m$ as
+\begin{equation}
+RP^m
+=
+U_{\mathrm{BHR}}-V^m,
+\label{eq:robustness_premium}
+\end{equation}
+where $V^m$ denotes the corresponding barrier option price under
+$m\in\{\mathrm{BS},\mathrm{CEV},\mathrm{Heston}\}$.
+
+This measures the additional cost of moving from a model-based valuation to the robust upper bound. Since the absolute magnitude of the option price may vary substantially across strikes and models, we also use the relative robustness premium
+\begin{equation}
+RRP^m
+=
+\frac{U_{\mathrm{BHR}}-V^m}{V^m}.
+\label{eq:relative_rp}
+\end{equation}
+
+The absolute and relative measures answer slightly different questions. The robustness premium measures the additional amount paid in price units, while the relative robustness premium measures this additional amount relative to the model-based value of the barrier option.
+
+For example, for the up-and-out call, we also consider the barrier discount
+\begin{equation*}
+D^m
+=
+V_{\mathrm{vanilla}}^m
+-
+V_{\mathrm{UOC}}^m,
+\end{equation*}
+which measures how much value is removed from the vanilla call by the knock-out feature. Then the normalized robustness premium is
+\begin{equation}
+NRP^m
+=
+\frac{
+U_{\mathrm{BHR}}^{\mathrm{UOC}}
+-
+V_{\mathrm{UOC}}^m
+}{
+V_{\mathrm{vanilla}}^m
+-
+V_{\mathrm{UOC}}^m
+}
+=
+\frac{RP^m}{D^m}.
+\label{eq:normalized_rp}
+\end{equation}
+
+This measure compares the additional cost of robustness with the price reduction generated by the barrier itself. For example, $NRP^m=0.5$ means that the robustness premium is equal to one half of the barrier discount. A value close to one means that moving to the robust upper bound removes most of the price reduction created by the knock-out feature, while a value close to zero means that the additional cost of robustness is small relative to that discount.
+
+\newpage
+\section{Methodology}\label{sec:methodology}
+This dissertation studies the cost of robustness for up-and-in and up-and-out call options through three stages. First, the continuum-strike Brown-Hobson-Rogers framework is extended to a finite-basis market. Second, the robustness premium is studied numerically under the Black-Scholes, CEV, and Heston models. Third, the finite-basis framework is applied to observed market option prices. All numerical calculations are implemented in Python.
+
+\subsection{Overview of the Research Design}
+The three stages move from a theoretical extension to a controlled numerical analysis and finally to an empirical application. Chapter 4 develops the finite-basis construction, Chapter 5 evaluates its numerical effect under the three benchmark models, and Chapter 6 applies the framework to observed market data.
+
+\subsection{Stage I: Extension to a Finite-Basis Market}
+The original BHR framework assumes that vanilla options are available across a continuum of strikes. In practice, only finitely many strikes are traded, so the auxiliary strike required by the continuum construction may not be available.
+
+For the up-and-in call, the auxiliary strike is restricted to the available traded strikes and the cheapest admissible superhedge is selected. For the up-and-out call, the finite-basis problem additionally requires replacing a discontinuous terminal component of the continuum hedge by a payoff that can be constructed from finitely many traded calls. The resulting finite-basis constructions are derived in Chapter 4.
+
+\subsection{Stage II: Numerical Analysis under Benchmark Models}
+The second stage evaluates the robustness premium under the Black-Scholes, CEV, and Heston models. For each model, vanilla and barrier option prices are generated under the same parameter specification. The vanilla prices are used as inputs to the BHR construction, while the barrier prices provide the corresponding model-based benchmark. The robustness premium under model $m$ is
+\begin{equation*}
+RP^{m}(K)
+=
+U_{\mathrm{BHR}}(K)-V^{m}_{\mathrm{barrier}}(K),
+\end{equation*}
+where $U_{\mathrm{BHR}}$ denotes the robust upper bound and $V^{m}_{\mathrm{barrier}}$ denotes the corresponding model-based barrier price.
+
+Unless otherwise stated, the numerical analysis uses the baseline parameters in Table~\ref{tab:baseline_parameters}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\hline
+Model & Parameter & Baseline value \\
+\hline
+Common (Black-Scholes) 
+       & Initial asset price, $S_0$ & $1$ \\
+       & Maturity, $T$ & $1$ \\
+       & Risk-free rate, $r$ & $0$ \\
+       & Barrier level, $B$ & $1.04$ \\
+       & Volatility, $\sigma$ & $0.20$ \\
+\hline
+CEV & Elasticity parameter, $\beta$ & $0.50$ \\
+\hline
+Heston & Initial variance, $v_0$ & $0.04$ \\
+       & Long-run variance, $\theta$ & $0.04$ \\
+       & Mean-reversion speed, $\kappa$ & $2.0$ \\
+       & Volatility of variance, $\xi$ & $0.40$ \\
+       & Correlation, $\rho$ & $-0.70$ \\
+\hline
+\end{tabular}
+\caption{Baseline parameter specification used in the numerical analysis.}
+\label{tab:baseline_parameters}
+\end{table}
+
+Black-Scholes vanilla and barrier prices are evaluated using closed-form expressions. CEV prices are obtained primarily using a Crank-Nicolson finite-difference scheme, while Heston barrier prices are estimated using Monte Carlo simulation. The main numerical settings are summarized in Table~\ref{tab:numerical_settings}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\hline
+Method & Setting & Value \\
+\hline
+Common
+    & Strike range & $[0.50,1.20]$ \\
+    & Strike points & $351$ \\
+    & Interpolation & Linear \\
+\hline
+CEV PDE Finite-Difference
+    & Spatial steps & $500$ \\
+    & Time steps & $500$ \\
+    & Upper boundary & $S_{\max}=4S_0$ \\
+    & Scheme & Crank-Nicolson \\
+\hline
+CEV MC
+    & Simulation paths & $100{,}000$ \\
+    & Time steps & $1{,}000$ \\
+    & Scheme & Euler-Maruyama \\
+\hline
+Heston MC
+    & Simulation paths & $200{,}000$ \\
+    & Time steps & $1{,}000$ \\
+    & Variance scheme & Full-truncation Euler \\
+    & Asset scheme & Log-Euler \\
+\hline
+Brown-Hobson-Rogers
+    & Optimizer & Bounded scalar \\
+    & Tolerance & $10^{-12}$ \\
+\hline
+\end{tabular}
+\caption{Main numerical settings used in the implementation.}
+\label{tab:numerical_settings}
+\end{table}
+
+For the continuum-strike calculations, model-implied vanilla prices on the numerical strike grid are linearly interpolated between neighbouring strikes, and the required auxiliary strikes are obtained numerically. No extrapolation beyond the available strike range is used.
+
+For the Monte Carlo calculations, the same simulated paths are used across contractual strikes to reduce unnecessary variation between neighbouring strike values. Barrier crossing is determined from the maximum asset price observed over the discrete simulation dates. For the CEV and Heston models, up-and-in prices are obtained from in-out parity after the corresponding vanilla and up-and-out prices have been calculated.
+
+Both the continuum-strike and finite-basis BHR bounds are evaluated. Comparing the two isolates the effect of finite strike availability, while comparison with the model-based barrier prices measures the cost of robustness. The analysis is carried out for both up-and-in and up-and-out calls as the contractual strike varies, using the absolute, relative, and normalized robustness-premium measures defined in Chapter 2.
+
+Numerical checks are performed before the results are interpreted. Black-Scholes closed-form prices are used as benchmarks where applicable, while the CEV implementation is additionally validated using the case $\beta=1$, for which CEV reduces to Black-Scholes. The detailed CEV validation is reported in Appendix A. For Heston, numerical reliability is assessed using Monte Carlo standard errors and convergence with respect to the number of paths and time steps.
+
+\subsection{Stage III: Empirical Analysis Using Market Data}
+The numerical analysis in Stage II is intentionally controlled, since the vanilla prices used to construct the BHR bound and the barrier prices are generated under the same benchmark model. In Stage III, the model-generated vanilla prices are replaced by observed SPX call and put prices with a common maturity.
+
+Since observed markets contain only finitely many traded strikes, only the finite-basis BHR framework is used. The theoretical framework is expressed in discounted martingale units, while market option prices reflect non-zero interest rates. Therefore, we transform the empirical data using the discount factor $D$ and forward price $F$ implied by put-call parity. Strikes and option prices are normalized as
+\begin{equation*}
+k=\frac{K}{F},
+\qquad
+c(k)=\frac{C(K)}{DF},
+\qquad
+p(k)=\frac{P(K)}{DF},
+\end{equation*}
+so that
+\begin{equation*}
+c(k)-p(k)=1-k.
+\end{equation*}
+
+Observed mid-prices may contain small violations of the static no-arbitrage conditions required by the robust construction. Therefore, we minimally adjust the normalized call prices to satisfy the intrinsic lower bound, monotonicity, and convexity. The adjustment is obtained through a weighted least-squares convex optimization problem, with tighter bid-ask quotes receiving greater weight.
+
+Then, the finite-basis BHR bounds are computed directly from the cleaned market vanilla prices. In parallel, Black-Scholes, CEV, and Heston are calibrated to the same vanilla option cross-section. Black-Scholes vanilla prices are evaluated in closed form, CEV vanilla prices using the noncentral chi-square representation, and Heston vanilla prices using the characteristic-function representation. For barrier pricing, the numerical methods used in Stage II are retained: CEV prices are obtained using Crank-Nicolson, while Heston prices are estimated using Monte Carlo simulation.
+
+The empirical robustness premium under model $m$ is
+\begin{equation*}
+RP^{m}_{\mathrm{emp}}(K)
+=
+U^{\mathrm{FB}}_{\mathrm{market}}(K)
+-
+V^{m}_{\mathrm{barrier}}(K).
+\end{equation*}
+The finite-basis robust bound is common across the three models, while the model-based barrier price depends on the calibrated dynamics. Therefore, we can compare the robustness premium obtained from observed market vanilla prices with the controlled numerical results of Chapter 5.
+
+\newpage
+\section{Extension to Finite-Basis Situation}
+The robust upper bounds discussed earlier assume that European vanilla options are available at all strikes, which is a bit unrealistic. In practice, only a finite set of strikes is usually traded. As a result, the implied pricing distribution $\mu$ might not be uniquely specified, and the calls of arbitrarily specified strike might not be available to be traded as a hedging instrument. 
+
+This section is an attempt to extend the preceding constructions to a finite-basis situation. Instead of assuming a specific set of strikes, we consider any finite set of available strikes and find the cheapest superhedge that can be constructed from this set.
+
+\subsection{Finite-Market Setup}
+Let
+\begin{equation*}
+\mathcal K = \{\kappa_1,\ldots,\kappa_n\},
+\qquad
+0<\kappa_1<\cdots<\kappa_n,
+\end{equation*}
+denote the finite set of strikes at which European vanilla options with maturity $T$ are available for static trading. Their time-zero call and put prices are denoted by $C(\kappa)$ and $P(\kappa)$ for $\kappa\in\mathcal K$.
+
+We assume that both the contractual strike $K$ and the barrier $B$ belong to $\mathcal{K}$. Assuming that $K$ is traded isolates the effect of the auxiliary BHR strike being unavailable. We also assume that $B$ is traded, since barrier levels are typically chosen at economically meaningful price levels that are more likely to coincide with quoted strikes. All remaining strikes used in the finite-basis hedge must belong to $\mathcal{K}$, with no restriction on their spacing.
+
+\subsection{Finite-Basis Upper Bound for Up-and-In Calls}
+To establish the finite-basis upper bound, three points must be shown. First, the proposed strategy must be a valid pathwise superhedge. Second, it must have the smallest initial cost among the available BHR-type strategies, meaning strategies that retain the structure of the original BHR construction but restrict the auxiliary strike to the finite traded set. Third, global tightness requires that there exists a model consistent with the observed finite set of option prices in which the proposed bound is attained.
+
+For the up-and-in call, we propose
+\begin{equation}
+U_{\mathrm{FB}}^{\mathrm{UI}}(K,B)
+=
+\min
+\left\{
+C(K),
+\min_{\beta\in\mathcal{K}\cap(K,B)}
+\frac{B-K}{B-\beta}C(\beta)
+\right\}
+\label{eq:uic-finite-extension}
+\end{equation}
+as the BHR upper bound in the finite-basis situation. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_4_2_1.png}
+    \caption{Comparison of the proposed BHR upper bound for up-and-in call in finite-basis situation as a superhedge with the continuum-strike BHR upper bound and the vanilla call.}
+    \label{fig:uic_finite_basis_illustration}
+\end{figure}
+
+Figure~\ref{fig:uic_finite_basis_illustration} illustrates the proposed bound together with the corresponding continuum BHR bound and the vanilla-call superhedge.
+
+First consider $K\geq B$. Then, any positive terminal payoff requires $S_1>K\geq B$, so the barrier must already have been reached. Hence, the up-and-in call coincides with the vanilla call and
+\begin{equation}
+U^{UI}_{FB}(K,B)=C(K).
+\label{eq:uic_finite_first_case}
+\end{equation}
+This is also consistent with $\eqref{eq:uic-finite-extension}$, since $\mathcal{K}\cap(K,B)=\varnothing$.
+
+Now, consider an up-and-in call with strike $K<B$. In the continuum BHR construction, we have equation $\eqref{eq:bhr_eq_3_2}$. The finite-basis restriction does not affect the validity of this pathwise argument. The continuum inequality is valid for every $\beta\in(K,B)$, and every traded strike satisfying
+\begin{equation*}
+\beta\in\mathcal{K}\cap(K,B)
+\end{equation*}
+is still contained in this interval. Hence, each such traded strike gives a valid superhedge in the finite market. The only difference is that the choice of auxiliary strike $\beta$ is now restricted to the strikes that are actually available for trade.
+
+Therefore, the cheapest BHR-type superhedge is obtained by solving
+\begin{equation*}
+\min_{\beta\in\mathcal{K}\cap(K,B)}
+\frac{B-K}{B-\beta}C(\beta).
+\end{equation*}
+Since $B-K$ does not depend on $\beta$, it does not affect the choice of the optimal traded strike. Consequently,
+\begin{equation*}
+\beta^{\mathrm{FB}}
+\in
+\operatorname*{arg\,min}_{\beta\in\mathcal{K}\cap(K,B)}
+\frac{B-K}{B-\beta}C(\beta)=
+\operatorname*{arg\,min}_{\beta\in\mathcal{K}\cap(K,B)}
+\frac{C(\beta)}{B-\beta}.
+\end{equation*}
+
+Notice that this is the same expression that appears in the finite-basis upper bound for the digital option. Thus, although the up-and-in hedge has an additional factor $B-K$, the optimal strike $\beta^{\mathrm{FB}}$ is determined by exactly the same ratio as in the digital case.
+
+The vanilla call at strike $K$ must also be included in the comparison. Since
+\begin{equation*}
+(S_1-K)^+\mathbbm{1}_{\{H_B\leq 1\}}
+\leq
+(S_1-K)^+,
+\end{equation*}
+holding one call with strike $K$ is always a valid superhedge.
+
+In the continuum case, this comparison does not need to be stated separately. Since calls are available at every strike, the auxiliary strike $\beta$ can be chosen arbitrarily close to $K$ from above. As $\beta\downarrow K$,
+\begin{align*}
+\frac{B-K}{B-\beta}C(\beta)
+&\longrightarrow
+\frac{B-K}{B-K}C(K) \\
+&=
+C(K).
+\end{align*}
+
+Hence, even if no auxiliary strike $\beta>K$ gives a cost exactly equal to $C(K)$, the auxiliary hedge cost can be made arbitrarily close to $C(K)$. Equivalently, the vanilla-call hedge can be viewed as the boundary case $\beta=K$ of the continuum optimisation.
+
+This argument no longer applies in the finite-basis setting. The available auxiliary strikes are restricted to the finite set $\mathcal{K}\cap(K,B)$, and there may be no traded strike close to $K$. As a result, it is possible that every available auxiliary-strike hedge satisfies
+\begin{equation*}
+\frac{B-K}{B-\beta}C(\beta)>C(K).
+\end{equation*}
+
+In this case, the auxiliary construction remains a valid superhedge, but it is more expensive than simply holding the vanilla call at strike $K$. Since the objective is to find the cheapest available superhedge, the vanilla-call hedge must therefore be compared explicitly with the finite set of auxiliary-strike hedges.
+
+Therefore, assuming that $K$ is traded, the upper bound in the finite-basis situation is as in equation $\eqref{eq:uic-finite-extension}$. This bound also covers the case where
+\begin{equation*}
+\mathcal{K}\cap(K,B)=\varnothing,
+\end{equation*}
+because we can just take the minimum to be $+\infty$, so that the finite-basis bound reduces to $C(K)$. More generally, the same conclusion follows whenever the cheapest available auxiliary-strike hedge costs more than the vanilla call. Thus, the auxiliary construction is used only when it provides a genuine improvement over the simple vanilla-call superhedge.
+
+The argument above proves the first and the second point: the expression is a valid upper bound and that it is the cheapest superhedge among the available single-strike BHR constructions. However, this alone does not yet show that it is the globally tight upper bound. There might exist a different portfolio that could produce a lower superhedging cost. To rule this out, we need to use an attainability argument like what has been done in the digital option case.
+
+The remaining question is whether this bound is globally tight. The argument follows the finite-basis digital-option construction in Section 2.9. Let $C^\dagger$ denote the piecewise-linear completion of the observed call prices across the traded strikes. As shown there, on each interval between neighbouring traded strikes the ratio
+\begin{equation*}
+\frac{C^\dagger(\beta)}{B-\beta}
+\end{equation*}
+is monotone, so its minimum is attained at an endpoint. Hence
+\begin{equation*}
+\inf_{\beta\in(K,B)}
+\frac{C^\dagger(\beta)}{B-\beta}
+=
+\min_{\beta\in\mathcal{K}\cap(K,B)}
+\frac{C(\beta)}{B-\beta}.
+\end{equation*}
+Multiplying by $B-K$ shows that the continuum BHR bound for the completed call-price curve coincides with the finite-basis candidate. Therefore, the continuum attainability result provides a model consistent with the finite set of observed prices in which the up-and-in call attains this bound. Thus, the proposed finite-basis bound is globally tight.
+
+\subsection{Finite-Basis Upper Bound for Up-and-Out Calls}
+As in the up-and-in case, the same three points must be shown. For $K\geq B$, the up-and-out call is worthless, so we restrict attention to the non-trivial case $K<B$.
+
+Now recall inequality $\eqref{eq:bhr_eq_3_3}$. As in the continuum case, the final term is a dynamic component entered when the barrier is reached and has zero expectation. The first two terms involve only cash and the underlying asset and are therefore unaffected by the restriction to finitely many traded option strikes. The part of the construction that requires further consideration is consequently
+\begin{equation}
+\frac{B-K}{B-\beta}
+\left\{
+(S_1-\beta)^+-(S_1-B)^+
+\right\}
+-
+(B-K)\mathbbm{1}_{\{S_1\geq B\}}.
+\label{eq:uoc_need_modification}
+\end{equation}
+
+For convenience, we define this component by $G_B(\beta;S_1)$. It can be written as
+\begin{equation}
+G_B(\beta;S_1)
+=
+\begin{cases}
+0,
+& S_1\leq\beta,\\[1ex]
+\displaystyle
+\frac{B-K}{B-\beta}(S_1-\beta),
+& \beta<S_1<B,\\[2ex]
+0,
+& S_1\geq B.
+\end{cases}
+\label{eq:original_G_function}
+\end{equation}
+Hence, $G_B(\beta;S_1)$ increases linearly from zero at $S_1=\beta$ towards $B-K$ as $S_1$ approaches $B$ from below, before dropping immediately to zero at $B$. This discontinuity is created by the digital term $\mathbbm{1}_{\{S_1\geq B\}}$ in inequality $\eqref{eq:bhr_eq_3_3}$.
+
+In the continuum setting, this digital component can be treated directly because the full marginal distribution is known through call prices at every strike. In the finite-basis setting, however, only a finite collection of vanilla options is available. Therefore, we replace the discontinuous function $G_B$ by a continuous piecewise-linear function that can be constructed from traded calls.
+
+Let
+\begin{equation}
+B^+
+=
+\min\{\kappa\in\mathcal{K}:\kappa>B\}
+\label{eq:b_plus_definition}
+\end{equation}
+denote the nearest traded strike above the barrier, assuming such a strike is available. The proposed replacement, denoted by $\widetilde G_B(\beta;S_1)$, agrees with $G_B$ below the barrier, but replaces the downward jump at $B$ by a straight line joining the points $(B,B-K)$ and $(B^+,0)$. Thus,
+
+\begin{equation}
+\widetilde G_B(\beta;S_1)
+=
+\begin{cases}
+0,
+& S_1\leq\beta,\\[1ex]
+\displaystyle
+\frac{B-K}{B-\beta}(S_1-\beta),
+& \beta<S_1<B,\\[2ex]
+\displaystyle
+(B-K)\frac{B^+-S_1}{B^+-B},
+& B\leq S_1<B^+,\\[2ex]
+0,
+& S_1\geq B^+.
+\end{cases}
+\label{eq:modified_G_function}
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_4_3_1.png}
+    \caption{Illustration of $\widetilde G_B$ compared to $G_B$.}
+    \label{fig:uoc_G_finite_basis}
+\end{figure}
+
+Figure~\ref{fig:uoc_G_finite_basis} illustrates this replacement. The finite-basis function agrees with the continuum function below the barrier, while the discontinuous drop at $B$ is replaced by a linear segment from $(B,B-K)$ to $(B^+,0)$.
+
+It can be seen from figure~\ref{fig:uoc_G_finite_basis} that the function $\widetilde G_B$ is continuous and piecewise linear, and therefore can be constructed using vanilla calls at the traded strikes $\beta$, $B$ and $B^+$.
+
+This replacement preserves the superhedging property of the original BHR construction in Section 2.8. For $S_1<B$, the two functions agree, so $\widetilde G_B(\beta;S_1)=G_B(\beta;S_1)$. For $B\leq S_1<B^+$, the original function is already zero, whereas the replacement is strictly positive because $K<B$ as stated at the beginning of this section, so
+\begin{equation*}
+\widetilde G_B(\beta;S_1)
+=
+(B-K)\frac{B^+-S_1}{B^+-B}
+> 0
+=
+G_B(\beta;S_1).
+\end{equation*}
+Finally, for $S_1\geq B^+$, both functions are zero. Therefore, $\widetilde G_B(\beta;S_1) \geq G_B(\beta;S_1)$ for every possible value of $S_1$.
+
+Since the right-hand side in inequality $\eqref{eq:bhr_eq_3_3}$ already dominates the up-and-out payoff pathwise, replacing $G_B$ by the weakly larger function $\widetilde G_B$ still preserves the superhedging property. Hence, it must be true that for every traded strike $\beta\in\mathcal{K}\cap(K,B)$, if we replace $\eqref{eq:uoc_need_modification}$ in inequality $\eqref{eq:bhr_eq_3_3}$ with $\eqref{eq:modified_G_function}$, it remains a valid pathwise superhedge for the up-and-out call.
+
+It remains to show that $\widetilde G_B$ is the smallest implementable replacement of $G_B$. The function $G_B$ is continuous and piecewise linear except for the downward jump at $B$. Since any finite portfolio of vanilla calls, cash, and the underlying has a continuous piecewise-linear payoff, this jump cannot be reproduced without an additional discontinuous instrument.
+
+Therefore, any implementable replacement dominating $G_B$ must be continuous and satisfy
+\begin{equation*}
+\widetilde G_B(\beta;B)\geq B-K.
+\end{equation*}
+The smallest possible choice is equality. Since there is no traded strike in $(B,B^+)$, the payoff cannot change slope inside this interval and therefore must be linear. Moreover, because $G_B=0$ for $S_1\geq B$, the smallest admissible value at $B^+$ is zero. Hence the minimal replacement on $[B,B^+]$ is the straight line joining $(B,B-K)$ and $(B^+,0)$. Below $B$, no modification is required, while for $S_1\geq B^+$ the smallest admissible value is zero. Therefore, equation $\eqref{eq:modified_G_function}$ is the smallest continuous piecewise-linear traded-strike payoff dominating $G_B$.
+
+Note that $\widetilde G_B$ need not be convex, since it is only one component of the full hedge and portfolios containing both long and short vanilla calls can generate non-convex piecewise-linear payoffs.
+
+In terms of traded vanilla calls, the replacement $\widetilde G_B$ can be written as
+\begin{align*}
+\widetilde G_B(\beta;S_1)
+={}&
+\frac{B-K}{B-\beta}(S_1-\beta)^+ -
+\left(
+\frac{B-K}{B-\beta}
++
+\frac{B-K}{B^+-B}
+\right)
+(S_1-B)^+ \\
+&+
+\frac{B-K}{B^+-B}(S_1-B^+)^+.
+\end{align*}
+Therefore, its initial cost is 
+\begin{align*}
+V_G(\beta)
+={}&
+\frac{B-K}{B-\beta}C(\beta) -
+\left(
+\frac{B-K}{B-\beta}
++
+\frac{B-K}{B^+-B}
+\right)C(B) \\
+&+
+\frac{B-K}{B^+-B}C(B^+),
+\end{align*}
+or equivalently,
+
+\begin{equation*}
+V_G(\beta)
+=
+\frac{B-K}{B-\beta}
+\left[C(\beta)-C(B)\right]
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right].
+\end{equation*}
+
+Combining this with the unchanged cash, underlying, and barrier-triggered components from inequality $\eqref{eq:bhr_eq_3_3}$, whose initial costs are as in the continuum construction, gives
+\begin{equation*}
+U_{\mathrm{FB}}^{\mathrm{UO}}(\beta)
+=
+\frac{(\beta-K)(B-S_0)}{B-\beta}
++
+\frac{B-K}{B-\beta}
+\left[C(\beta)-C(B)\right]
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right].
+\end{equation*}
+
+Since $\widetilde G_B$ is the smallest implementable replacement of $G_B$ for each fixed $\beta$, no other modification of the same BHR construction using the available vanilla strikes can produce a lower cost for that choice of auxiliary strike. Therefore, the cheapest finite-basis hedge within this family is obtained by minimising over the available traded auxiliary strikes $\beta\in\mathcal K\cap(K,B)$.
+
+This establishes optimality within the finite-basis extension of the BHR family. It does not yet rule out the possibility that a different superhedging construction could have a lower initial cost. Establishing such global tightness requires a separate attainability argument, which is considered next.
+
+It remains to consider global tightness. In the up-and-in case, this was established by constructing a full call-price curve consistent with the observed finite set of prices and then applying the continuum BHR attainability result. For the up-and-out construction, however, an additional difficulty appears because the finite-basis modification replaces the discontinuity at the barrier by the continuous function $\widetilde{G}_B$.
+
+Recall that $\widetilde{G}_B(\beta;S_1)>G_B(\beta;S_1)$ for $B\leq S_1<B^+$. Therefore, in order for the modified finite-basis hedge to attain the value of the original claim, it would be necessary for the terminal distribution to assign no probability mass to the interval $[B,B^{+})$, or in other words, $\mathbb{P}(S_1\in[B,B^+))=0$. Otherwise, the finite-basis replacement produces a strictly positive amount of superhedging with positive probability.
+
+The open part of this condition can be handled in the same spirit as the finite-basis digital-option construction. If the completed call-price curve is chosen to be linear between the traded strikes $B$ and $B^+$, then the corresponding terminal distribution assigns no mass to the open interval $(B,B^+)$. Indeed, linearity of the call-price curve on this interval implies that there is no probability mass strictly between the two strikes.
+
+Therefore, the difficult part lies at the endpoint $B$. Under definition $\eqref{eq:H_B_defintion}$, a path that reaches the level $B$ has already triggered the barrier. In particular, if $S_1=B$, then the up-and-out option has been knocked out and its payoff is zero. However, $\widetilde{G}_B(\beta;B)=B-K$. Thus, if the terminal distribution has an atom at $B$, so that $\mathbb{P}(S_1=B)>0$, the modified hedge is strictly above the up-and-out payoff on this event.
+
+Unlike the absence of mass on the open interval $(B,B^+)$, the absence of an atom at $B$ cannot in general be guaranteed from an arbitrary finite set of observed option prices. The finite call-price information may be consistent with a terminal distribution that places positive mass at the traded strike $B$. Consequently, the condition $\mathbb{P}(S_1\in[B,B^+))=0$ cannot be imposed universally without introducing an additional assumption on the terminal distribution.
+
+This prevents the attainability argument from going through in the same way as in the up-and-in case. The finite-basis up-and-out construction derived above is therefore a valid pathwise superhedge and is the cheapest hedge within the proposed BHR-type family, but unconditional global attainability cannot be claimed under the present assumptions.
+
+It is useful to note that the endpoint difficulty is closely related to the convention used to define barrier activation. If, instead, the hitting time were defined by strict crossing,
+\begin{equation}
+H_B^{>}=\inf\{t\leq 1:S_t>B\},
+\label{eq:H_B_>_definition}
+\end{equation}
+then a path terminating exactly at $S_1=B$ would not necessarily have knocked out. In that case, the payoff at $S_1=B$ would be $B-K$, which agrees with $\widetilde{G}_B(\beta;B)=B-K$. The problematic set would then reduce to the open interval $(B,B^+)$, whose terminal mass can be eliminated by choosing a linear completion of the call-price curve between $B$ and $B^+$. 
+
+However, this would correspond to a different barrier contract from the one used in the rest of this dissertation. Therefore, for consistency, we retain the original definition based on $S_t\geq B$. Under this convention, the proposed finite-basis construction remains a valid upper bound and is optimal within the finite-basis extension of the BHR superhedging family, but global attainability requires the additional condition
+\begin{equation*}
+P(S_1 \in [B,B^{+})) = 0.
+\end{equation*}
+Without this condition, the bound need not be attained and therefore need not be globally sharp. Under the alternative strict-crossing convention, the endpoint difficulty at $B$ disappears and the attainability argument can be recovered.
+
+Collecting the preceding results, the finite-basis upper bound for the up-and-out call can be written in a form analogous to the continuum-strike BHR bound. Let
+$$
+\beta_{\mathrm{FB}}
+\in
+\arg\max_{\beta\in\mathcal{K},\,\beta<B}
+\frac{C(B)-P(\beta)}{B-\beta}.
+$$
+Then the finite-basis upper bound is
+$$
+U_{\mathrm{FB}}^{\mathrm{UOC}}(K)
+=
+\begin{cases}
+\displaystyle
+\frac{(\beta_{\mathrm{FB}}-K)(B-S_0)}
+{B-\beta_{\mathrm{FB}}}
++
+\frac{B-K}{B-\beta_{\mathrm{FB}}}
+\left[C(\beta_{\mathrm{FB}})-C(B)\right]\\
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right],
+&
+K<\beta_{\mathrm{FB}},
+\\[14pt]
+\displaystyle
+C(K)-C(B)
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right],
+&
+\beta_{\mathrm{FB}}\leq K<B,
+\\[10pt]
+0,
+&
+K\geq B.
+\end{cases}
+$$
+
+The second branch can be interpreted as the boundary case $\beta=K$ of the finite-basis BHR construction. This is analogous to the continuum-strike case, where the refined optimal-strike construction is used only when the optimiser lies above the contractual strike.
+
+Unlike in the up-and-in case, the resulting finite-basis up-and-out bound does not need to be compared separately with the vanilla-call superhedge $C(K)$. Indeed, since $K$ is assumed to be traded, the boundary choice $\beta=K$ is available and gives
+$$
+C(K)-C(B)
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right].
+$$
+Because $C(B^+)\leq C(B)$, it follows that
+$$
+C(K)-C(B)
++
+\frac{B-K}{B^+-B}
+\left[C(B^+)-C(B)\right]
+\leq C(K).
+$$
+Moreover, whenever the optimal traded auxiliary strike satisfies $\beta_{\mathrm{FB}}>K$, its corresponding hedge cost is no larger than the boundary value obtained at $\beta=K$. Hence, both non-trivial branches of the finite-basis BHR construction are already no more expensive than the vanilla-call superhedge. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Chapter_4_3_2.png}
+    \caption{Comparison of the proposed BHR upper bound for up-and-out call in finite-basis situation as a superhedge with the continuum-strike BHR upper bound and the vanilla call.}
+    \label{fig:uoc_finite_basis_illustration}
+\end{figure}
+
+Figure~\ref{fig:uoc_finite_basis_illustration} summarizes the resulting finite-basis construction and compares it with the continuum-strike BHR bound and the vanilla-call superhedge.
+
+Therefore, in contrast with the up-and-in finite-basis extension, no additional minimisation against $C(K)$ is required. The finite-basis restriction changes the set of admissible auxiliary strikes and replaces the discontinuous digital component near the barrier by the neighbouring-strike construction, but the resulting BHR hedge itself remains at least as cheap as simply holding the vanilla call.
+
+\clearpage
+\section{Numerical Analysis of the Robustness Premium}
+Throughout this chapter, we set the initial asset price to $S_0=1$, the risk-free interest rate to $r=0$, the maturity to $T=1$, and the benchmark volatility parameter to $\sigma=0.2$. Prices are therefore expressed in units of the initial asset price. Unless stated otherwise, the remaining model and contract parameters are held fixed at their benchmark values, while the strike $K$ is varied to examine the behaviour of the robust bound and the associated robustness premium.
+
+\subsection{Up-and-In Calls}
+We first consider an up-and-in call with upper barrier $B>S_0$. The Black-Scholes model is used as the benchmark before the analysis is extended to the CEV and Heston models. For the finite-basis analysis, the available finite strikes are taken to be
+\begin{equation*}
+\mathcal{K}^{FB}
+=
+\{0.50,0.55,\ldots,1.20\}\cup\{B\},
+\end{equation*}
+with $B=1.04$. The same finite strike set is used across all three benchmark models to ensure that differences in the finite-basis effect arise from the underlying pricing model rather than from changes in strike availability. As assumed in Chapter 4, the contractual strike $K$ is treated as traded separately.
+
+\subsubsection{Black-Scholes Benchmark}
+We begin by comparing the continuum-strike and finite-basis BHR upper bounds with the Black-Scholes up-and-in price as the strike $K$ varies. The purpose is to identify where model uncertainty is most costly, illustrate how the optimizer $a^*_{BS}$ shapes the robust bound, and assess the effect of restricting the available strike set. Figure~\ref{fig:bs-uic} reports the corresponding prices and robustness-premium measures.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Black-Scholes Up-and-In.png}
+    \caption{Price from BHR continuum-strike and finite-basis robust upper bound, Black-Scholes up-and-in call price, Black-Scholes vanilla call price, and robustness premium diagnostics.}
+    \label{fig:bs-uic}
+\end{figure}
+
+The first plot in Figure~\ref{fig:bs-uic} compares the continuum-strike and finite-basis BHR upper bounds with the Black-Scholes up-and-in and vanilla call prices. The vertical lines mark the continuum-strike optimizer $a^{*}_{BS}$ and the barrier $B$ which separate the strike regions derived in Chapter 2. For $K< a^{*}_{BS}$, the continuum-strike BHR bound lies between the Black-Scholes barrier price and the vanilla call price. For $a^{*}_{BS} \leq K<B$, it coincides with the vanilla call price, while for $K \geq B$ the barrier condition becomes redundant and all four prices coincide.
+
+The next three plots illustrate the three robustness-premium measures which provide complementary interpretations of the cost of robustness. The absolute premium is largest at low strikes and decreases as $K$ increases, whereas the normalized premium moves in the opposite direction and approaches $100\%$ as $K$ approaches $a^{*}_{BS}$. Thus, although robustness becomes less costly in monetary terms as the strike increases, the BHR bound becomes progressively closer to the vanilla-call superhedge, so its cost advantage diminishes. The relative premium also adds a further perspective. In the deep-in-the-money region, it remains fairly stable as $K$ decreases even though the absolute premium rises. This suggests that the larger absolute premium at low strikes is driven mainly by the greater scale of the option price, rather than by a proportionally larger effect of model uncertainty.
+
+The finite-basis restriction has only a small numerical effect. The maximum difference from the continuum bound is approximately $6.67\times10^{-4}$ at $K=0.5$, or about $0.14\%$ of the continuum bound. This partly reflects the presence of a traded strike close to $a^*_{BS}$. Therefore, under the chosen strike grid, the finite-basis restriction does not significantly alter the behaviour of the robustness premium.
+
+\subsubsection{CEV Benchmark}
+Next, we consider the up-and-in call under the CEV model. The CEV option prices are obtained using the PDE approach, with the numerical validation reported in Appendix A. We now consider the CEV case with $\beta=0.5$.
+
+The value $\beta=0.5$ is chosen to represent a clear contrast from the Black-Scholes case $\beta=1$, while still within a standard CEV specification. Under this choice, the local volatility $\sigma S^{\beta-1}$ decreases with the asset price, which allows the model to capture the inverse relationship between asset prices and volatility that is absent from the constant-volatility Black-Scholes model.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{CEV PDE Up-and-In.png}
+    \caption{BHR robust continuum-strike and finite-basis upper bound, CEV up-and-in call price, and robustness premium diagnostics.}
+    \label{fig:cev-uic}
+\end{figure}
+
+Figure~\ref{fig:cev-uic} shows the same qualitative pattern as under Black-Scholes. The absolute robustness premium decreases with $K$, while the normalized premium approaches $100\%$ as $K$ approaches $a^*_{CEV}$.
+
+The similarity is consistent with the CEV proportional local volatility,
+\begin{equation*}
+\sigma_{\mathrm{loc}}(s)=0.2s^{-1/2}.
+\end{equation*}
+It equals $0.2$ at $S_0=1$ and approximately $0.196$ at $B=1.04$, so volatility remains close to the Black-Scholes value over the region most relevant for reaching the barrier, and therefore explain why the two models produce similar barrier-pricing results.
+
+The finite-basis effect is again very small. The maximum difference from the continuum bound is approximately $1.44\times10^{-4}$ at $K=0.5$, or only about $0.03\%$ of the continuum bound. Therefore, the two sets of robustness-premium measures are visually almost indistinguishable.
+
+\subsubsection{Heston Benchmark}
+We also consider the Heston stochastic volatility model, with barrier prices estimated using Monte Carlo simulation as described in Chapter 2.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Heston MC Up-and-In.png}
+    \caption{BHR continuum-strike and finite-basis robust upper bound, Heston up-and-in call price, and robustness premium diagnostics.}
+    \label{fig:heston-uic}
+\end{figure}
+
+Figure~\ref{fig:heston-uic} shows the same broad pattern as the Black-Scholes and CEV results, although the robustness premium declines more steeply for $K<a^*_{\mathrm{Heston}}$. Since Heston barrier prices are obtained by Monte Carlo simulation, the estimates are also subject to discretization error from discrete barrier monitoring, which may slightly overstate the up-and-in robustness premium.
+
+The finite-basis effect is again negligible. The maximum difference from the continuum bound is approximately $1.99\times10^{-5}$ at $K=0.5$, or about $0.004\%$ of the continuum bound. Given that the Heston barrier prices are obtained by Monte Carlo simulation, we decided that differences of this magnitude should not be interpreted more finely than the numerical accuracy of the pricing procedure.
+
+\subsubsection{Cross-Model Comparison}
+Figure~\ref{fig:cross-model-uic-preferred} compares the up-and-in robustness premium across the three benchmark models using the preferred pricing method for each model: the closed-form solution for Black-Scholes, the finite-difference PDE method for CEV, and Monte Carlo simulation for Heston.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Cross-Model UIC Preferred-Method.png}
+    \caption{Cross-model comparison of the up-and-in call robustness premium using the preferred pricing method for each benchmark model.}
+    \label{fig:cross-model-uic-preferred}
+\end{figure}
+
+The Black-Scholes and CEV robustness-premium curves are very close across the strike range. Under the chosen parameterisation, their vanilla and barrier prices differ only slightly, which leads to similar critical strikes and robustness premiums. The Heston model produces a noticeably larger premium at lower strikes, although the difference narrows as the strike increases. The Heston critical strike $a_{\mathrm{Heston}}^*$ is also lower than the Black-Scholes and CEV critical strikes, so the region in which the robust bound retains a cost advantage over the vanilla-call superhedge ends earlier under the Heston benchmark. Under the baseline parameter specification used in this chapter, the maximum absolute robustness premium occurs at $K=0.5$ and is approximately $0.0288$, $0.0293$, and $0.0453$ under Black-Scholes, CEV, and Heston, respectively.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Vanilla Call Premium Comparison UIC.png}
+    \caption{Vanilla-call superhedge premium for up-and-in calls under the Black-Scholes, CEV, and Heston benchmark models.}
+    \label{fig:cross-model-uic-vanilla}
+\end{figure}
+
+Figure~\ref{fig:cross-model-uic-vanilla} compares the premium from using the vanilla call itself as a superhedge, $C(K)-V^{UIC}(K)$. Since the vanilla call prices are similar across the three models, the differences mainly reflect variation in the model-based barrier prices. By in-out parity, $C(K)-V^{UIC}(K)=V^{UOC}(K)$, so the figure also shows the cross-model differences in the up-and-out component.
+
+The BHR construction is significantly cheaper than the vanilla-call superhedge at lower strikes. At $K=0.5$, the maximum saving is approximately $0.0243$, $0.0203$, and $0.0137$, corresponding to reductions of about $45.8\%$, $40.9\%$, and $23.2\%$ under Black-Scholes, CEV, and Heston, respectively. The maximum cross-model spread is $0.0165$ for the BHR robustness premium, compared with $0.0095$ for the vanilla-call superhedge premium.
+
+As a robustness check, the comparison was repeated using Monte Carlo simulation for all three models. The resulting curves were almost indistinguishable, so the qualitative conclusions are not driven by the choice of numerical method.
+
+\subsection{Up-and-Out Calls}
+The three models produce very similar qualitative patterns. Therefore, Figure \ref{fig:bs-uoc} reports the Black-Scholes result, while the corresponding CEV and Heston figures are reported in Appendix B.
+
+\subsubsection{Benchmark Results}
+Figure~\ref{fig:bs-uoc} compares the BHR continuum-strike and finite-basis robust upper bounds with the Black-Scholes up-and-out and vanilla call prices. For $K<B$, the BHR bound lies between the model-based up-and-out price and the vanilla call price and decreases towards zero as $K$ approaches the barrier. For $K\geq B$, the up-and-out call and the robust upper bound are both zero.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Black-Scholes Up-and-Out.png}
+    \caption{Price from BHR continuum-strike and finite-strike robust upper bound, Black-Scholes up-and-out call price, Black-Scholes vanilla call price, and robustness premium diagnostics.}
+    \label{fig:bs-uoc}
+\end{figure}
+
+The critical strike $\alpha^*$ separates the two forms of the BHR bound derived in Chapter 2 for up-and-out. The two expressions coincide at $K=\alpha^*$, so the change in formula does not create a discontinuity in the robustness-premium curve.
+
+The absolute robustness premium decreases with the strike. In contrast, the relative premium increases sharply near the barrier because
+\begin{equation*}
+    \frac{U_{\mathrm{UOC}}(K)-V_{\mathrm{UOC}}(K)}
+         {V_{\mathrm{UOC}}(K)},
+\end{equation*}
+has a model-based up-and-out price in the denominator that approaches zero faster than the absolute premium. Therefore, even a small absolute difference can correspond to a very large relative premium.
+
+The normalized robustness premium behaves differently from the up-and-in case. By in-out parity,
+\begin{equation*}
+\mathrm{NRP}^{UOC}
+=
+\frac{U^{UOC}(K)-V^{UOC}(K)}{V^{UIC}(K)}.
+\end{equation*}
+As $K$ approaches $B$, the numerator approaches zero while $V^{UIC}(K)$ remains positive. Therefore, the normalized up-and-out premium approaches zero. In contrast, the normalized up-and-in premium approaches $100\%$ once its robust bound coincides with the vanilla call.
+
+\subsubsection{Cross-Model Comparison}
+Figure~\ref{fig:cross-model-uoc-preferred} compares the up-and-out robustness premium across the three benchmark models using the preferred pricing method for each specification. The Black-Scholes and CEV curves are again very close, while the Heston model produces a lower robustness premium over most of the strike range. This ordering is the reverse of the up-and-in case, where Heston gives the largest premium at lower strikes. Under the same baseline parameter specification, the maximum absolute robustness premium again occurs at $K=0.5$ and is approximately $0.1223$, $0.1238$, and $0.1148$ under Black-Scholes, CEV, and Heston, respectively.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Cross-Model UOC Preferred-Method.png}
+    \caption{Cross-model comparison of the up-and-out call robustness premium using the preferred pricing method for each benchmark model.}
+    \label{fig:cross-model-uoc-preferred}
+\end{figure}
+
+Figure~\ref{fig:cross-model-uoc-vanilla} shows the corresponding premium from using the vanilla call as the superhedge, $C(K)-V^{UOC}(K)$. The three curves are very close, which reflects the similarity of the vanilla call prices across the benchmark models. By in-out parity in equation $\eqref{eq:in_out_parity_2}$, $C(K)-V^{UOC}(K)=V^{UIC}(K)$, so this figure also represents the cross-model variation in the up-and-in component.
+
+Comparing the two figures shows that the BHR construction provides a much cheaper superhedge than the vanilla call, especially at lower strikes. Also, the reverse ordering between the up-and-in and up-and-out robustness premiums is driven mainly by differences in the model-based barrier prices rather than by large differences in the vanilla prices or BHR bounds. The maximum saving from using the BHR hedge rather than the vanilla-call superhedge is approximately $0.3245$, $0.3267$, and $0.3274$, respectively. At $K=0.5$, the BHR construction reduces the excess cost of the vanilla-call superhedge by approximately $72.6\%$, $72.5\%$, and $74.0\%$ under Black-Scholes, CEV, and Heston, respectively. The maximum cross-model spread is $0.0090$ for the BHR robustness premium, compared with $0.0123$ for the vanilla-call superhedge premium.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Vanilla Call Premium Comparison UOC.png}
+    \caption{Vanilla-call superhedge premium for up-and-out calls under the Black-Scholes, CEV, and Heston benchmark models.}
+    \label{fig:cross-model-uoc-vanilla}
+\end{figure}
+
+% \subsection{Parameter Sensitivity}
+% \subsubsection{CEV Elasticity}
+% \subsubsection{Heston Correlation}
+% \subsection{Main Findings}
+
+% \subsubsection{Finite-Basis Bound}
+% \subsubsection{Comparison with the Continuum Bound}
+% \subsubsection{Effect on the Robustness Premium}
+% \subsubsection{Finite-Basis Bound}
+% \subsubsection{Comparison with the Continuum Bound}
+% \subsubsection{Effect on the Robustness Premium}
+
+% \subsection{Sensitivity to Basis Density}
+% \subsection{Economic Interpretation}
+% \subsection{Main Findings}
+
+\clearpage
+\section{Empirical Analysis of the Robustness Premium Using Market Data}
+\subsection{Market Data and Empirical Setup}
+The empirical analysis uses SPX European call and put option quotes with maturity 20 August 2027 obtained from Bloomberg Terminal, with observed spot level $S_0=7707.98$. Following Chapter 3, put-call parity is used to estimate the discount factor and forward price, and the data are expressed in forward-normalized units.
+
+Only the finite-basis BHR framework is used. Small static-arbitrage violations in the observed call mid-prices are removed using the convex projection described in Chapter 3. To remain comparable with Chapter 5, the barrier is chosen as the traded strike closest to $1.04F$, while the next traded strike above the barrier is used as $B^+$.
+
+The cleaned vanilla prices are used to construct the finite-basis robust bounds, while Black-Scholes, CEV, and Heston are calibrated to the same option cross-section and used to generate the corresponding barrier prices.
+
+\subsection{Empirical Results}
+\subsubsection{Up-and-In Call}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Empirical UIC.png}
+    \caption{Empirical up-and-in prices and robustness premiums under the finite-basis BHR bound and calibrated benchmark models.}
+    \label{fig:empirical_uic}
+\end{figure}
+Figure~\ref{fig:empirical_uic} compares the finite-basis BHR upper bound constructed from market vanilla prices with the calibrated Black-Scholes, CEV, and Heston up-and-in prices. Across most of the strike range, the robust bound lies above all three model-based prices, implying a positive empirical robustness premium. As in the numerical analysis of Chapter 5, the absolute premium is largest at lower strikes and declines as the contractual strike approaches the barrier.
+
+The Black-Scholes and CEV results are relatively close, while the calibrated Heston model is more distinctive. At the lowest normalized strike considered, $k\approx0.70$, the robustness premiums are approximately $0.0430$, $0.0369$, and $0.0783$ under Black-Scholes, CEV, and Heston, respectively. The larger Heston premium arises because the calibrated Heston model assigns a lower value to the up-and-in claim over the lower-strike region. At a comparable strike of $K=0.70$ in Chapter 5, the corresponding premiums were $0.0173$, $0.0170$, and $0.0248$. Thus, using observed market vanilla prices increases the up-and-in robustness premium substantially, by approximately $149\%$, $117\%$, and $216\%$ under Black-Scholes, CEV, and Heston, respectively.
+
+The three premiums converge towards zero as the strike approaches the barrier. Small negative values very close to the barrier should not be interpreted as economically meaningful violations of the robust bound, since the model prices are obtained from calibrated approximations to the observed vanilla surface and are also subject to numerical error.
+
+\subsubsection{Up-and-Out Call}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Empirical UOC.png}
+    \caption{Empirical up-and-out prices and robustness premiums under the finite-basis BHR bound and calibrated benchmark models.}
+    \label{fig:empirical_uoc}
+\end{figure}
+The empirical up-and-out results show a considerably larger separation between the robust bound and the Black-Scholes and CEV prices. At $k\approx0.70$, the corresponding robustness premiums are approximately $0.0719$ and $0.0764$, respectively. Both decrease steadily as the strike approaches the barrier.
+
+The Heston result again differs substantially from the other two models, but in the opposite direction. The calibrated Heston up-and-out price is considerably higher, producing a smaller robustness premium of approximately $0.0257$ at $k\approx0.70$. This is consistent with the up-and-in result: relative to Black-Scholes and CEV, the calibrated Heston model assigns less value to the knock-in component and more value to the knock-out component. By comparison, the Chapter 5 premiums at $K=0.70$ were $0.0754$, $0.0755$, and $0.0692$. Therefore, the market-based results are very close to the controlled numerical results under Black-Scholes and CEV, which differ by only about $-4.7\%$ and $1.2\%$, while the Heston premium is approximately $63\%$ lower.
+
+However, the distinctive Heston result should be interpreted as a feature of the present calibration rather than as a general property of the model, since the allocation between the knock-in and knock-out components depends on the calibrated stochastic-volatility parameters.
+
+Overall, the empirical results confirm that the robustness premium can remain economically significant when the BHR framework is applied directly to market vanilla prices. The premium is particularly large for the up-and-out option under the Black-Scholes and CEV calibrations, while the Heston calibration produces a markedly different distribution of value between the knock-in and knock-out claims.
+
+\newpage 
+\section{Conclusion}
+\subsection{Summary of Findings}
+This dissertation investigated the cost of model robustness for up-and-in and up-and-out barrier calls using the Brown-Hobson-Rogers framework. First, the continuum-strike constructions were extended to a finite-basis market. The resulting up-and-in bound is globally tight, while the proposed up-and-out construction gives a valid pathwise superhedge that is optimal within the finite-basis BHR family, with global attainability requiring the additional condition discussed in Chapter 4.
+
+The numerical analysis shows that the robustness premium generally decreases with the contractual strike and is largest in absolute terms at lower strikes. Under the baseline specification, the maximum premium is approximately $0.029$-$0.045$ for the up-and-in call and $0.115$--$0.124$ for the up-and-out call. The BHR construction is substantially cheaper than the vanilla-call superhedge, and reduces its excess cost at $K=0.5$ by approximately $23\%$-$46\%$ for up-and-in calls and $73\%$-$74\%$ for up-and-out calls. The finite-basis restriction has only a very small effect on the up-and-in bound and a more visible, but still modest, effect on the up-and-out bound.
+
+The empirical analysis preserves several of these qualitative patterns: the premium is largest at lower strikes, Black-Scholes and CEV remain relatively close, and Heston is more distinctive. However, the magnitudes differ from the controlled setting. Around normalized strike $0.70$, the up-and-in premiums are substantially larger across all three models, while the up-and-out premiums differ by only about $-4.7\%$ and $1.2\%$ under Black-Scholes and CEV. The Heston up-and-out premium is about $63\%$ lower, although this result is specific to the present calibration.
+
+Overall, the results suggest that the main cost arises from requiring protection against model uncertainty itself rather than from restricting the static hedge from a continuum of strikes to a realistically finite set. Therefore, robustness can be economically significant even when the additional effect of finite strike availability is relatively small.
+
+\subsection{Limitations}
+Several limitations should be kept in mind. First, the benchmark barrier prices are obtained using different numerical methods: closed-form pricing for Black-Scholes, Crank-Nicolson for CEV, and Monte Carlo simulation for Heston. Therefore, the cross-model comparison contains numerical approximation differences in addition to differences in the underlying dynamics.
+
+Second, Chapter 5 uses a single baseline parameter specification. Therefore, the observed cross-model patterns may depend partly on the chosen CEV and Heston parameters.
+
+Finally, the empirical analysis uses only one SPX option cross-section and maturity. The calibrated parameters and empirical robustness premiums may vary across market dates, maturities, and volatility regimes, so the distinctive Heston result in Chapter 6 should not be interpreted as a general property of the model.
+
+\subsection{Further Research}
+Several extensions follow directly from these limitations. First, a broader sensitivity analysis across CEV and Heston parameters and an empirical study using multiple market dates, maturities, and volatility regimes would help assess the stability of the numerical findings.
+
+Second, a further theoretical question concerns the finite-basis up-and-out construction. Establishing stronger conditions for global tightness would provide a more complete characterization of the bound.
+
+Finally, future work could examine different densities and locations of the available strike grid, together with practical constraints such as transaction costs and liquidity. This would provide a more realistic assessment of the cost of implementing robust hedging strategies in actual option markets.
+
+% \newpage
+% \section{(Will be deleted) Dian's Personal Notes}
+% \subsection{Role of the Implied Terminal Distribution $\mu$}
+% In the continuum-strike setting, assuming $T=1$ and zero-interest-rate setting, call prices are observed for every strike $K$, so
+% \begin{equation}
+% C(K) = E_\mu[(S_1-K)^+]
+% \end{equation}
+% Hence, the vanilla call price $C(K)$ is already known directly from market data. The main role of the implied terminal distribution $\mu$ is therefore not to recover vanilla call prices, but to impose a terminal constraint on the set of admissible price processes. In particular, all candidate martingale models must satisfy
+% \begin{equation}
+% S_1 \sim \mu.
+% \end{equation}
+% Barrier claims depend on the path of the underlying, so $\mu$ does not uniquely determine the barrier hitting probability
+% \begin{equation}
+% P(H_B \leq 1).
+% \end{equation}
+% However, it constrains the possible values of this probability. The robust pricing problem therefore asks for bounds on the barrier hitting probability over all martingales consistent with the terminal law $\mu$. This is the motivation for the martingale inequalities used by Brown, Hobson and Rogers.
+
+% In summary as a one-liner: $\mu$ constrains the admissible paths/models and hence allows us to bound barrier hitting probabilities.
+
+% \subsection{How Call Prices Reveal the Terminal Distribution}
+% To see intuitively how observed call prices contain information about the terminal distribution, suppose that the terminal asset price can take only three possible values,
+% \begin{equation}
+% S_1 \in \{80,100,120\}
+% \end{equation}
+% with probabilities
+% \begin{equation}
+% P(S_1 = 80)= p_1, \quad P(S_1 = 100) = p_2, \quad P(S_1 = 120) = p_3.
+% \end{equation}
+% Consider a call option with strike K=100. Its terminal payoff is
+% \begin{equation}
+% (S_1 - 100)^+ = 
+%     \begin{cases}
+%     0, & S_1 = 80\\
+%     0, & S_1 = 100\\
+%     20, & S_1 = 120\\
+%     \end{cases}
+% \end{equation}
+% Under the zero-interest-rate pricing framework,
+% \begin{equation}
+% C(100) = E[(S_1 - 100)^+] = 20p_3.
+% \end{equation}
+% Hence, if the observed market price is
+% \begin{equation}
+% C(100)=4,
+% \end{equation}
+% then 
+% \begin{equation}
+% p_3=\frac{4}{20}=0.2.
+% \end{equation}
+% Thus, the observed call price reveals information about the implied terminal distribution. By observing call prices across different strikes, progressively more information about the distribution of $S_1$ is obtained. In the idealized continuum-strike setting, the entire call price function $C(K)$ determines the terminal pricing law $\mu$; when $C$ is twice differentiable, BHR state that 
+% \begin{equation}
+% \mu(dx)=C''(x)\,dx.
+% \end{equation}
+
+% One thing to be noted is the distribution $\mu$ is an implied pricing distribution rather than an empirically observed future distribution: it is the terminal law consistent with current market call prices.
+
+% \subsection{From the Continuum-Strike to the Finite-Basis Setting}
+% In the continuum-strike setting, call prices $C(K)$ are assumed to be available for every strike $K$. The full call price function determines the implied terminal distribution $\mu$, so all admissible martingale price processes are constrained to satisfy
+% \begin{equation}
+% S_1 \sim \mu.
+% \end{equation}
+% The robust pricing problem then considers the range of possible barrier hitting probabilities, and hence barrier option prices, over all martingales consistent with this terminal law.
+
+% This assumption is, however, unrealistic in practice. Only a finite collection of call options with strikes
+% \begin{equation}
+% k_1 < \dots < k_n
+% \end{equation}
+% is typically traded. Brown, Hobson and Rogers therefore consider a finite-basis setting in Section 5. Under this restriction, the implied terminal law is no longer uniquely determined, since many different call price curves, and therefore many different terminal distributions, may be consistent with the same finite set of observed call prices. In addition, the optimal strike required by a continuum-strike superhedging strategy may not correspond to a traded option.
+
+\clearpage
+\addcontentsline{toc}{section}{Bibliography}
+
+% -----------------------------------------------------------------------------
+% Bibliography
+% -----------------------------------------------------------------------------
+
+\begin{thebibliography}{99}
+
+% \bibitem[Author(2026)]{sample2026}
+% A. Author.
+% \newblock Example reference title.
+% \newblock \emph{Journal Name}, 1(1):1--20, 2026.
+
+\bibitem{acciaio2016}
+\hypertarget{ref:acciaio2016}{}
+Acciaio, B., Beiglb\"ock, M., Penkner, F., and Schachermayer, W. (2016).
+A model-free version of the Fundamental Theorem of Asset Pricing and the Super-Replication Theorem.
+\emph{Mathematical Finance}, 26(2), 233-251.
+
+\bibitem{badikov2018}
+\hypertarget{ref:badikov2018}{}
+Badikov, S. (2018).
+\emph{Infinite-Dimensional Linear Programming and Model-Independent Hedging of Contingent Claims}.
+PhD thesis, Imperial College London.
+
+\bibitem{beiglbock2013}
+\hypertarget{ref:beiglbock2013}{}
+Beiglb\"ock, M., Henry-Labord\`ere, P., and Penkner, F. (2013).
+Model-independent bounds for option prices: a mass transport approach.
+\emph{Finance and Stochastics}, 17, 477-501.
+
+\bibitem{brown2001}
+\hypertarget{ref:brown2001}{}
+Brown, H., Hobson, D. G., and Rogers, L. C. G. (2001).
+Robust hedging of barrier options.
+\emph{Mathematical Finance}, 11(3), 285-314.
+
+\bibitem{cox2011}
+\hypertarget{ref:cox2011}{}
+Cox, A. M. G. and Ob{\l}\'oj, J. (2011).
+Robust hedging of double touch barrier options.
+\emph{SIAM Journal on Financial Mathematics}, 2(1), 141-182.
+
+\bibitem[]{hobson1998}
+\hypertarget{ref:hobson1998}{}
+Hobson, D. G. (1998).
+Robust hedging of the lookback option.
+\emph{Finance and Stochastics}, 2, 329-347.
+
+\bibitem{hobson2011SEP}
+\hypertarget{ref:hobson2011SEP}{}
+Hobson, D. G. (2011).
+The Skorokhod embedding problem and model-independent bounds for option prices.
+In R. A. Carmona, E. \c{C}inlar, I. Ekeland, E. Jouini, J. A. Scheinkman, and N. Touzi (Eds.),
+\emph{Paris-Princeton Lectures on Mathematical Finance 2010},
+Lecture Notes in Mathematics, Vol. 2003, pp. 267-318.
+Springer.
+
+\bibitem{hobson2012}
+Hobson, D. G. and Klimmek, M. (2012).
+Model-independent hedging strategies for variance swaps.
+\emph{Finance and Stochastics}, 16(4), 611-649.
+
+\bibitem{maruhn2009}
+\hypertarget{ref:maruhn2009}{}
+Maruhn, J. H. and Sachs, E. W. (2009).
+Robust static hedging of barrier options in stochastic volatility models.
+\emph{Mathematical Methods of Operations Research}, 70(3), 405-433.
+\end{thebibliography}
+
+\newpage
+\appendix
+
+\section*{Appendix A: CEV Pricing Method Validation}
+We will compare two approaches to calculate the option price under CEV model assumption. Since the CEV prices are obtained numerically, we validate the Crank-Nicolson finite-difference and Monte Carlo methods using the special case $\beta=1$. Under
+\begin{equation*}
+dS_t=\sigma S_t^\beta\,dW_t,
+\end{equation*}
+setting $\beta=1$ recovers the Black-Scholes dynamics, so the corresponding closed-form prices provide a natural benchmark for both numerical methods.
+
+\begin{figure}[htbp]
+    % \centering
+    \includegraphics[width=\textwidth]{CEV PDE vs MC.png}
+    \caption{Comparison of the PDE and Monte Carlo CEV prices at $\beta=1$, with Black--Scholes prices used as the benchmark.}
+    \label{fig:cev-pd-mc}
+\end{figure}
+
+Figure~\ref{fig:cev-pd-mc} reports the maximum absolute and relative errors against the Black-Scholes benchmark. The Crank-Nicolson estimates are highly accurate, with maximum absolute errors of order $10^{-5}$ across all six option types, whereas the Monte Carlo errors are of order $10^{-3}$ because of sampling error and, for barrier options, discrete barrier monitoring. Missed crossings can bias up-and-out prices upward and up-and-in prices downward. 
+
+Relative errors should be interpreted with care when the benchmark option price is close to zero, since even a small absolute pricing error can then produce a large relative error. At the same time, the absolute error alone may understate the importance of the discrepancy for very low-priced options. The two measures should therefore be considered jointly, with the large relative errors near zero-valued barrier prices distinguished from errors arising from substantial absolute pricing differences.
+
+Overall, the Crank-Nicolson scheme provides the closer approximation to the Black-Scholes benchmark, with substantially smaller absolute errors and generally better agreement across the option types considered. Given that, the remaining CEV analysis uses the PDE method for model-based pricing.
+
+\section*{Appendix B: Up-and-Out Numerical Benchmark CEV and Heston Result}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{CEV PDE Up-and-Out.png}
+    \caption{Price from BHR continuum-strike and finite-strike robust upper bound, CEV up-and-out call price, CEV vanilla call price, and robustness premium diagnostics.}
+    \label{fig:cev-uoc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]{Heston MC Up-and-Out.png}
+    \caption{Price from BHR continuum-strike and finite-strike robust upper bound, Heston up-and-out call price, Heston vanilla call price, and robustness premium diagnostics.}
+    \label{fig:heston-uoc}
+\end{figure}
+\end{document}
